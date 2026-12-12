@@ -1,0 +1,21 @@
+/* Kaïra · Écran d'ouverture : le logo animé. */
+/* ===== Introduction ===== */
+.intro{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;gap:26px;background:var(--ink);color:var(--cream);overflow:hidden;clip-path:circle(150% at 50% 42%)}
+.intro.leave{clip-path:circle(0% at 50% 42%);transition:clip-path 1.05s cubic-bezier(.76,0,.24,1)}
+.intro-logo{position:relative;width:min(760px,82vw);height:auto;overflow:visible}
+/* animation du logo validée (pixel2motion) */
+.intro-logo .ltr{transform-box:fill-box;transform-origin:50% 100%;animation:ltr-in 1100ms both}
+#i-k{animation-delay:0ms}#i-a1{animation-delay:110ms}#i-i{animation-delay:220ms}#i-r{animation-delay:330ms}#i-a2{animation-delay:440ms}
+.intro-logo .sun{transform-box:fill-box;transform-origin:50% 50%;animation:sun-in 900ms both}
+#i-sun1{animation-delay:900ms}#i-sun2{animation-delay:1010ms}
+@keyframes ltr-in{
+  0%{opacity:0;transform:translateY(46%) scale(1.05,.8);animation-timing-function:cubic-bezier(.16,1,.3,1)}
+  45%{opacity:1;transform:translateY(-5%) scale(.98,1.08);animation-timing-function:cubic-bezier(.4,0,.2,1)}
+  72%{transform:translateY(1.5%) scale(1.01,.98);animation-timing-function:cubic-bezier(.3,0,.2,1)}
+  100%{opacity:1;transform:none}
+}
+@keyframes sun-in{
+  0%{opacity:0;transform:scale(0) rotate(-120deg);animation-timing-function:cubic-bezier(.34,1.4,.5,1)}
+  60%{opacity:1;transform:scale(1.22) rotate(12deg);animation-timing-function:cubic-bezier(.4,0,.2,1)}
+  100%{opacity:1;transform:none}
+}

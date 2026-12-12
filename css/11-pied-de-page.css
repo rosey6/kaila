@@ -1,0 +1,16 @@
+/* Kaïra · Mise en forme du pied de page et du récapitulatif de commande. */
+/* ===== pied de page ===== */
+.foot > svg{display:block;max-width:760px;margin-inline:auto}
+.foot-cols{grid-template-columns:1.3fr 1fr 1.2fr 1fr;margin-top:44px}
+.foot h3{font-size:16px;color:var(--sun);margin-bottom:14px}
+.foot ul{display:grid;gap:11px;font-size:15.5px}
+.foot li a,.foot li span{display:inline-flex;align-items:center;gap:10px}
+.foot li svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.foot-cols a{text-decoration:none}
+.chk #chkDone .ghost{justify-self:center}
+.chk a.buy{text-decoration:none}
+.done-lines{display:grid;gap:8px}
+.done-lines li{display:flex;justify-content:space-between;gap:14px;background:#fff9ef;border-radius:14px;padding:10px 14px;font-size:15px}
+.done-lines b{white-space:nowrap}
+@media (max-width:1000px){.foot-cols{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.foot-cols{grid-template-columns:1fr}.foot > svg{max-width:100%}}

@@ -1,0 +1,12 @@
+/* Kaïra · Écran vertical : le paysage reste entier sous le texte. */
+/* paysage en entier sur téléphone et tablette : les baobabs restent visibles */
+@media (orientation:portrait){
+  /* le texte passe au-dessus : l'image reste entière, seuls ses hauts de ciel se fondent */
+  .story{height:auto;min-height:0;display:flex;flex-direction:column;background:#7f173c}
+  .story-copy{order:-1;z-index:1;padding-top:clamp(84px,14vw,150px);padding-bottom:0;gap:16px}
+  .story-copy p{font-size:clamp(16px,4.3vw,20px)}
+  .story img,.story-fx{position:static;width:100%;height:min(177.7vw,100vh);object-fit:cover;object-position:50% 100%;
+    -webkit-mask-image:linear-gradient(transparent,#000 16%);mask-image:linear-gradient(transparent,#000 16%)}
+  .story img{margin-top:min(0px,calc(137.5vw - min(177.7vw,100vh)))}
+  .story-fx{position:absolute;inset:auto 0 0 0}
+}

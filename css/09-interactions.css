@@ -1,0 +1,28 @@
+/* Kaïra · Réponses au toucher et au clic : ajout au panier, caisse, menu. */
+/* ===== Micro-interactions ===== */
+.buy:active,.cart-pill:active,.round:active,.ghost:active,.size button:active,.qty button:active{transform:scale(.97)}
+.shelf button:active{transform:scale(.97)}
+.round,.ghost,.size button,.qty button,.shelf button{transition:transform 140ms var(--ease-out),background-color 200ms ease,color 200ms ease}
+@media (hover:hover) and (pointer:fine){
+  .buy:not(:disabled):hover{transform:translateY(-2px)}
+  .buy:not(:disabled):active{transform:scale(.97)}
+  .shelf button:hover img{transform:translateY(-8px)}
+  .cart-pill:hover .handle{transform:translateY(-2px)}
+}
+.buy .ok{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--ink);color:var(--cream);transform:translateY(101%);transition:transform 200ms var(--ease-out)}
+.buy.done .ok{transform:none}
+.buy .ok svg{width:20px;height:20px;fill:none;stroke:var(--sun);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset 240ms var(--ease-out) 120ms}
+.buy.done .ok svg{stroke-dashoffset:0}
+.fly{position:fixed;z-index:110;height:170px;width:auto;pointer-events:none;filter:drop-shadow(0 12px 16px rgba(30,0,30,.4))}
+.crate button{transition:transform 160ms var(--ease-out),opacity 160ms var(--ease-out)}
+.crate button.leave{transform:translateY(-18%) scale(.92);opacity:0}
+.drawer.closing{transform:translateX(105%);transition:transform 220ms var(--ease-drawer)}
+.menu li{opacity:0;transform:translateY(18px);transition:opacity 160ms ease,transform 240ms var(--ease-out)}
+.menu.open li{opacity:1;transform:none;transition-delay:calc(160ms + var(--i) * 40ms)}
+
+/* soulignement des liens au survol */
+@media (hover:hover) and (pointer:fine){
+  .menu-links a:hover::after,.foot a:hover::after{transform:scaleX(1)}
+}
+.menu-links a,.foot-cols a{position:relative;text-decoration:none}
+.menu-links a::after,.foot-cols a::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:2px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform 200ms var(--ease-out)}

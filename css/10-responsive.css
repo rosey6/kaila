@@ -1,0 +1,95 @@
+/* Kaïra · Tablette, téléphone debout ou couché, mouvement réduit. */
+/* sans WebGL : le décor et les textes restent */
+.no3d .gl{display:none}
+
+@media(max-width:1000px){
+  .shelf{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .crate{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .foot-cols{grid-template-columns:1fr 1fr}.legal{grid-column:1/-1}
+}
+@media(max-width:820px){
+  .diving .world{background:linear-gradient(180deg,var(--fc) 0%,var(--fc) 36%,var(--fd) 60%)}
+  :root{--ing:clamp(64px,19vw,120px)}
+  .giant{top:40%}.giant span{font-size:38vw}.giant span.long{font-size:17vw}
+  .panel{align-items:flex-end;padding:0 16px 26px}
+  .panel-copy{max-width:100%;gap:12px}
+  .panel h2{font-size:clamp(46px,14vw,80px)}
+  .panel-story{font-size:16px}
+  .panel-buy .buy{flex:1 1 100%;min-height:50px}
+  .menu{grid-template-columns:1fr}.menu-can{display:none}
+  .menu li button{font-size:clamp(34px,10.4vw,58px)}
+  .two{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+}
+
+@media (max-width:400px){
+  .top{padding:12px 12px}.brand{width:92px}.round,.cart-pill{width:46px;height:46px}
+  .crate-head h2,.story h2{font-size:clamp(42px,13vw,56px)}
+  .shelf{gap:8px}.shelf button{border-radius:20px;font-size:13px}
+  .crate-acts{width:100%}.crate-acts .ghost{flex:1;padding:11px 10px}.crate-acts .buy{width:100%;justify-content:center}
+  .foot-cols{grid-template-columns:1fr}
+}
+/* écrans bas : le panier défile en entier */
+@media (max-height:760px){
+  .drawer-in{overflow:auto}
+  .lines{flex:none;overflow:visible}
+  .empty{flex:none;padding:30px 0}
+}
+/* téléphone couché */
+@media (max-height:560px) and (orientation:landscape){
+  .top{padding:10px 18px}.brand{width:92px}.round,.cart-pill{width:44px;height:44px}
+  .hero,.panel{min-height:0;height:100vh;height:100svh}
+  .panel{align-items:center;padding:56px 4vw 8px}
+  .panel-copy{max-width:46vw;gap:8px}
+  .panel h2{font-size:min(15vh,8vw)}
+  .panel-story{font-size:14px;max-width:34ch}
+  .panel-buy{flex-wrap:wrap;gap:8px}
+  .panel-buy .buy{flex:0 0 auto;min-width:0;min-height:40px;padding:4px 6px 4px 16px;gap:10px;font-size:14px}
+  .panel-buy .buy b{padding:5px 12px}
+  .diving .world{background:linear-gradient(90deg,var(--fd) 0%,var(--fd) 34%,var(--fc) 68%)}
+  .story{height:auto;min-height:100vh}
+  .story h2,.crate-head h2{font-size:clamp(36px,14vh,64px)}
+  .story-copy{padding:70px 4vw 24px;gap:12px}
+  .story-copy p{font-size:15px;max-width:36ch}
+  .crate-sec{padding:60px 4vw}
+  .shelf{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.shelf img{height:34vh}.shelf button{font-size:12px;padding:12px 2px 10px}
+  .crate{grid-template-columns:repeat(6,minmax(0,1fr))}.crate li{height:38vh}
+  .menu{grid-template-columns:1fr;align-items:start;padding-top:66px}.menu-can{display:none}
+  .menu li button{font-size:clamp(20px,8.4vh,40px)}.menu-links{margin-top:10px}
+  .foot{padding-top:40px}.foot > svg{width:min(62vw,420px);margin:0 auto}.foot-cols{margin-top:26px;grid-template-columns:1fr 1fr}.legal{grid-column:1/-1}
+  .drawer{inset:6px 6px 6px auto;height:calc(100% - 12px);border-radius:22px}
+  .drawer-in{padding:16px}.drawer h2{font-size:28px}
+  .lines img{height:64px}
+}
+
+.story picture{display:contents}
+
+/* ===== composition téléphone et tablette en portrait ===== */
+@media (max-width:820px) and (orientation:portrait){
+  .giant span{font-size:34vw}
+  .panel{padding:0 16px 22px;min-height:0;height:100vh;height:100svh}
+  .panel-copy{width:100%;max-width:100%;gap:10px}
+  .panel h2{font-size:clamp(40px,12.4vw,84px)}
+  .panel-story{font-size:clamp(14.5px,4vw,19px);line-height:1.4;max-width:40ch}
+  .panel-buy{display:grid;gap:10px}
+  .panel-buy .buy{justify-self:start;width:auto;flex:none;min-width:0;min-height:46px;gap:14px;padding:5px 5px 5px 20px;font-size:15px}
+  .panel-buy .buy b{padding:8px 14px}
+  .diving .world{background:linear-gradient(180deg,var(--fc) 0%,var(--fc) 40%,var(--fd) 66%)}
+  .top{padding:14px 14px}
+}
+@media (max-width:820px) and (orientation:portrait) and (max-height:700px){
+  .panel-story{display:none}
+  .panel{padding-bottom:14px}
+}
+@media (max-width:400px){
+  .lines li{grid-template-columns:40px minmax(0,1fr) auto;gap:10px;padding:10px}
+  .lines img{height:70px}
+  .crate-acts .ghost{font-size:13.5px}
+}
+@media (max-height:560px) and (orientation:landscape){
+  .foot > svg{width:min(40vw,300px)}
+}
+
+@media (max-height:560px) and (orientation:landscape){ .giant{display:none} }

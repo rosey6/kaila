@@ -1,0 +1,26 @@
+/* Kaïra · Couleurs, polices, remise à zéro, accessibilité. */
+:root{
+  --ease-out:cubic-bezier(0.23,1,0.32,1);--ease-drawer:cubic-bezier(0.32,0.72,0,1);
+  --ink:#3f0d44; --cream:#fff3e0; --sun:#fea41d; --fc:#c81453; --fd:#5c0630;
+  --display:"Bahnschrift","Arial Narrow","Roboto Condensed",Impact,sans-serif;
+  --body:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --ing:clamp(84px,13vw,210px);
+}
+@property --fc{syntax:'<color>';inherits:true;initial-value:#c81453}
+@property --fd{syntax:'<color>';inherits:true;initial-value:#5c0630}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none !important}
+html{overflow-x:clip;transition:--fc .7s ease,--fd .7s ease}
+body{overflow-x:clip;background:var(--fd);color:var(--cream);font:400 17px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+body.locked,body.menu-open{overflow:hidden;height:100vh}
+img,svg{display:block;max-width:100%}
+ol,ul{list-style:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+h1,h2{font-family:var(--display);font-weight:700;font-stretch:condensed;text-transform:uppercase;line-height:.92;letter-spacing:-.005em}
+.sr,.hero h1.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.ltr{fill:currentColor;fill-rule:evenodd}
+.sun{fill:var(--sun);stroke:var(--sun)}
+.sun circle{stroke:none}

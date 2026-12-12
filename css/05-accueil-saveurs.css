@@ -1,0 +1,18 @@
+/* Kaïra · Accueil, boutons d'achat, une section par saveur. */
+/* ===== Héros ===== */
+main{position:relative;z-index:4}
+.hero{height:100vh;height:100svh;min-height:600px;position:relative;touch-action:pan-y;user-select:none;cursor:grab}
+.hero.drag{cursor:grabbing}
+.buy{justify-self:end;display:inline-flex;align-items:center;justify-content:space-between;gap:18px;min-height:56px;padding:8px 10px 8px 26px;border:0;border-radius:99px;background:var(--sun);color:var(--ink);font-weight:800;position:relative;overflow:hidden;transition:transform 140ms var(--ease-out),filter 200ms ease}
+.buy b{background:var(--ink);color:var(--cream);border-radius:99px;padding:8px 16px;white-space:nowrap}
+.buy:active{transform:scale(.97)}
+.buy:disabled{filter:grayscale(1) opacity(.55);cursor:not-allowed;transform:none}
+.buy.wide{display:flex;width:100%;justify-content:center;padding-right:26px}
+.buy.wide b{margin-left:auto}
+
+/* ===== Plongée ===== */
+.panel{height:100vh;min-height:600px;display:flex;align-items:center;padding:100px clamp(18px,6vw,100px)}
+.panel-copy{max-width:min(560px,46vw);display:grid;gap:22px}
+.panel h2{font-size:clamp(56px,9vw,150px)}
+.panel-story{font-size:clamp(18px,1.6vw,23px);max-width:30ch}
+.panel-buy{display:flex;flex-wrap:wrap;gap:12px;text-shadow:none}

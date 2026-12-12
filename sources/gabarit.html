@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaïra, six boissons d’Afrique de l’Ouest</title>
+<meta name="description" content="Kaïra : bissap, gingembre, bouye, tamarin, ananas-menthe et citron-gingembre en canette de 33 cl. Livraison à Abidjan.">
+<meta name="theme-color" content="#3f0d44">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="css/01-base.css">
+<link rel="stylesheet" href="css/02-introduction.css">
+<link rel="stylesheet" href="css/03-decor.css">
+<link rel="stylesheet" href="css/04-navigation.css">
+<link rel="stylesheet" href="css/05-accueil-saveurs.css">
+<link rel="stylesheet" href="css/06-caisse.css">
+<link rel="stylesheet" href="css/07-histoire.css">
+<link rel="stylesheet" href="css/08-panier.css">
+<link rel="stylesheet" href="css/09-interactions.css">
+<link rel="stylesheet" href="css/10-responsive.css">
+<link rel="stylesheet" href="css/11-pied-de-page.css">
+<link rel="stylesheet" href="css/12-histoire-mobile.css">
+<noscript><style>.intro{display:none}</style></noscript>
+</head>
+<body class="locked">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="kaira" viewBox="0 0 1369 501">{{LOGO_SYMBOL}}</symbol></svg>
+
+<!-- Page d'introduction -->
+<div class="intro" id="intro">
+  <svg class="intro-logo" viewBox="0 0 1369 501" role="img" aria-label="Kaïra">{{LOGO_INTRO}}</svg>
+</div>
+
+<!-- Décor fixe -->
+<div class="world" id="world" aria-hidden="true"></div>
+<p class="giant" id="giant" aria-hidden="true"><span></span></p>
+<canvas class="gl" id="gl" aria-hidden="true"></canvas>
+<div class="ings front" id="ingFront" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="brand" href="#haut" aria-label="Kaïra, retour en haut"><svg viewBox="0 0 1369 501" aria-hidden="true"><use href="#kaira"/></svg></a>
+  <div class="top-act">
+    <button class="round" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu"><span class="burger" aria-hidden="true"></span><span class="sr">Menu</span></button>
+    <button class="cart-pill" id="cartBtn" type="button" aria-label="Ouvrir le panier, vide"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="bag" d="M5.2 8.5h13.6l-1 10.4a2.2 2.2 0 0 1-2.2 2.1H8.4a2.2 2.2 0 0 1-2.2-2.1Z"/><path class="handle" d="M8.8 10.5V7a3.2 3.2 0 0 1 6.4 0v3.5"/></svg><b id="cartCount" hidden></b></button>
+  </div>
+</header>
+
+<!-- Menu plein écran -->
+<div class="menu" id="menu" hidden>
+  <nav aria-label="Menu principal">
+    <ol id="menuList"></ol>
+    <p class="menu-links"><a href="#caisse">Composer ma caisse</a><a href="#histoire">Notre histoire</a><a href="#pied">Contact</a></p>
+  </nav>
+  <img class="menu-can" id="menuCan" alt="">
+</div>
+
+<main id="haut">
+
+  <section class="hero" id="hero" aria-labelledby="h1">
+    <h1 id="h1" class="sr">Six boissons<br>d’Afrique de l’Ouest</h1>
+  </section>
+
+  <div class="dive" id="dive" aria-label="Les six saveurs"></div>
+
+  <section class="crate-sec" id="caisse" aria-labelledby="t-crate">
+    <div class="crate-head">
+      <h2 id="t-crate">Composez<br>votre caisse</h2>
+      <p>Touchez une canette de la caisse pour la retirer.</p>
+      <div class="size" role="group" aria-label="Taille de la caisse">
+        <button type="button" data-size="6" aria-pressed="true">6 canettes</button>
+        <button type="button" data-size="12" aria-pressed="false">12 canettes</button>
+      </div>
+    </div>
+    <div class="shelf" id="shelf"></div>
+    <div class="crate-wrap">
+      <ol class="crate" id="crate"></ol>
+      <div class="crate-foot">
+        <p id="crateInfo" aria-live="polite"></p>
+        <div class="crate-acts">
+          <button type="button" class="ghost" id="oneEach">Une de chaque</button>
+          <button type="button" class="ghost" id="surprise">Au hasard</button>
+          <button type="button" class="ghost" id="emptyCrate">Vider</button>
+          <button type="button" class="buy" id="addCrate" disabled><span>Ajouter la caisse</span><b id="cratePrice"></b></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="story" id="histoire" aria-labelledby="t-story">
+    <picture><source media="(orientation: portrait)" srcset="assets/paysage/paysage-portrait.jpg"><img id="storyImg" src="assets/paysage/paysage.jpg" alt="Paysage illustré au crépuscule : baobabs, collines de terre rouge, rivière et grand soleil orange" loading="lazy"></picture>
+    <div class="story-copy">
+      <h2 id="t-story">Une table<br>pour tous</h2>
+      <p>Bissap, gingembre, bouye : des boissons qu’on prépare à la maison. Kaïra les met en canette. Servez-les bien fraîches.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot" id="pied">
+  <svg viewBox="0 0 1369 501" role="img" aria-label="Kaïra"><use href="#kaira"/></svg>
+  <div class="foot-cols">
+    <div>
+      <h3>Nous écrire</h3>
+      <ul>
+        <li><a href="https://wa.me/2250700000000" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7Z"/><path d="M9 8.8c0 3.4 2.8 6.2 6.2 6.2l1-1.6-2.2-1-.9 1c-1.3-.5-2.3-1.5-2.8-2.8l1-.9-1-2.2Z"/></svg>+225 07 00 00 00 00</a></li>
+        <li><a href="mailto:bonjour@kaira.example"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M4 7.5l8 6 8-6"/></svg>bonjour@kaira.example</a></li>
+        <li><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.500 15.400 12 21 12 21Z"/><circle cx="12" cy="10.500" r="2.200"/></svg>Cocody, Abidjan, Côte d’Ivoire</span></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Boutique</h3>
+      <ul>
+        <li><a href="#haut">Les six saveurs</a></li>
+        <li><a href="#caisse">Composer ma caisse</a></li>
+        <li><a href="#histoire">Notre histoire</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Commandes</h3>
+      <ul>
+        <li>Lundi au samedi, 9 h à 19 h</li>
+        <li>Livraison sous 48 h</li>
+        <li>Paiement à la livraison ou mobile money</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Suivez-nous</h3>
+      <ul class="social">
+        <li><span aria-label="Instagram : kaira.boissons"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.6" cy="7.4" r=".6"/></svg>kaira.boissons</span></li>
+        <li><span aria-label="TikTok : kaira.boissons"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4v10.5a3.8 3.8 0 1 1-3.800-3.800"/><path d="M14 4c.4 2.800 2.200 4.400 4.800 4.600"/></svg>kaira.boissons</span></li>
+        <li><span aria-label="Facebook : Kaïra Boissons"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 20v-7h2.400l.4-3h-2.800V8.200c0-.9.400-1.600 1.700-1.6h1.300V4.100c-.6-.1-1.400-.2-2.200-.2-2.300 0-3.800 1.400-3.800 3.9V10H9v3h2.500v7"/></svg>Kaïra Boissons</span></li>
+      </ul>
+    </div>
+  </div>
+  <p class="legal">© 2026 Kaïra. Tous droits réservés.</p>
+</footer>
+
+<dialog id="cart" class="drawer" aria-labelledby="cartTitle">
+  <div class="drawer-in">
+    <div class="drawer-head"><h2 id="cartTitle">Votre panier</h2><button class="x" type="button" data-close>Fermer</button></div>
+    <p class="ship" id="shipText"></p><div class="track"><i id="shipFill"></i></div>
+    <ul class="lines" id="lines"></ul>
+    <div class="empty" id="empty"><p>Votre panier est vide.</p><button class="buy" type="button" data-close><span>Voir les saveurs</span></button></div>
+    <div class="drawer-foot" id="cartFoot">
+      <form id="promoForm" class="promo" novalidate><label class="sr" for="promo">Code promo</label><input id="promo" placeholder="Code promo" autocomplete="off"><button type="submit" class="ghost">Appliquer</button></form>
+      <p class="promo-msg" id="promoMsg" role="status"></p>
+      <dl class="totals">
+        <div><dt>Sous-total</dt><dd id="tSub"></dd></div>
+        <div id="tDiscRow" hidden><dt>Réduction</dt><dd id="tDisc"></dd></div>
+        <div><dt>Livraison</dt><dd id="tShip"></dd></div>
+        <div class="grand"><dt>Total</dt><dd id="tTotal"></dd></div>
+      </dl>
+      <button class="buy wide" type="button" id="checkoutBtn"><span>Passer à la caisse</span></button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="checkout" class="chk" aria-labelledby="chkTitle">
+  <button class="x" type="button" data-close>Fermer</button>
+  <div id="chkForm">
+    <h2 id="chkTitle">Finaliser la commande</h2>
+    <form id="orderForm" novalidate>
+      <div class="two"><label>Prénom<input name="fn" required autocomplete="given-name"></label><label>Nom<input name="ln" required autocomplete="family-name"></label></div>
+      <label>E-mail<input name="em" type="email" required autocomplete="email"></label>
+      <label>Adresse<input name="ad" required autocomplete="street-address"></label>
+      <div class="two"><label>Ville<input name="ci" required autocomplete="address-level2"></label>
+        <label>Pays<select name="co" required><option value="">Choisir</option><option>Côte d’Ivoire</option><option>Sénégal</option><option>Mali</option><option>Burkina Faso</option><option>Bénin</option><option>Togo</option><option>Ghana</option><option>Nigéria</option><option>Guinée</option><option>France</option><option>Autre</option></select></label></div>
+      <fieldset><legend>Paiement</legend>
+        <label class="radio"><input type="radio" name="pay" value="livraison" checked> Paiement à la livraison</label>
+        <label class="radio"><input type="radio" name="pay" value="mobile"> Mobile money</label>
+      </fieldset>
+      <p class="form-err" id="formErr" role="alert"></p>
+      <button class="buy wide" type="submit"><span>Confirmer la commande</span><b id="chkTotal"></b></button>
+    </form>
+  </div>
+  <div id="chkDone" hidden>
+    <h2>Merci <span id="doneName"></span></h2>
+    <p>Votre commande <strong id="doneNo"></strong> est prête. Envoyez-la sur WhatsApp pour que nous la confirmions.</p>
+    <ul class="done-lines" id="doneLines"></ul>
+    <a class="buy wide" id="waSend" target="_blank" rel="noopener" href="https://wa.me/2250700000000"><span>Envoyer sur WhatsApp</span></a>
+    <button class="ghost" type="button" data-close>Revenir à la boutique</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/donnees/donnees.js"></script>
+<script src="js/vendor/three.min.js"></script>
+<script src="js/donnees/textures.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/boutique.js"></script>
+<script src="js/paysage.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+/* Kaïra · Logo, boutons menu et panier, menu plein écran. */
+/* ===== Haut de page ===== */
+.top{position:fixed;left:0;right:0;top:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:18px clamp(16px,3vw,40px);pointer-events:none}
+.top > *{pointer-events:auto}
+.brand{width:clamp(104px,11vw,156px);color:var(--cream);filter:drop-shadow(0 4px 12px rgba(30,0,30,.3))}
+.brand svg{width:100%;height:auto;overflow:visible}
+.top-act{display:flex;gap:10px}
+.round{width:54px;height:54px;border-radius:50%;border:0;background:var(--cream);color:var(--ink);display:grid;place-content:center}
+.burger,.burger::before,.burger::after{display:block;width:22px;height:2.5px;background:currentColor;transition:.35s cubic-bezier(.16,1,.3,1)}
+.burger{position:relative}.burger::before,.burger::after{content:"";position:absolute;left:0}.burger::before{top:-7px}.burger::after{top:7px}
+.menu-open .burger{background:transparent}.menu-open .burger::before{top:0;rotate:45deg}.menu-open .burger::after{top:0;rotate:-45deg}
+.cart-pill{position:relative;width:54px;height:54px;border:0;border-radius:50%;background:var(--ink);color:var(--cream);display:grid;place-content:center;transition:transform 140ms var(--ease-out)}
+.cart-pill > svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.cart-pill .handle{transition:transform 200ms var(--ease-out)}
+.cart-pill b{position:absolute;top:-4px;right:-4px;min-width:24px;height:24px;border-radius:99px;background:var(--sun);color:var(--ink);display:grid;place-content:center;font-size:13px;padding:0 6px;border:2px solid var(--cream)}
+.after .top{background:linear-gradient(var(--ink),transparent)}
+
+/* ===== Menu plein écran ===== */
+.menu{--mc:#c81453;position:fixed;inset:0;z-index:35;background:var(--mc);display:grid;grid-template-columns:1.4fr 1fr;align-items:center;padding:100px clamp(20px,6vw,90px) 40px;clip-path:circle(0% at calc(100% - 170px) 45px);transition:clip-path .7s cubic-bezier(.76,0,.24,1),background-color .45s;overflow:auto}
+.menu.open{clip-path:circle(160% at calc(100% - 170px) 45px)}
+.menu li button{border:0;background:none;font-family:var(--display);font-weight:700;font-stretch:condensed;text-transform:uppercase;font-size:clamp(38px,8.4vh,96px);line-height:.98;text-align:left;opacity:.92;transition:transform .35s cubic-bezier(.16,1,.3,1),opacity .2s}
+.menu ol:hover button{opacity:.42}
+.menu li button:hover,.menu li button:focus-visible{opacity:1;transform:translateX(34px)}
+.menu-links{display:flex;flex-wrap:wrap;gap:28px;margin-top:34px;font-weight:700}
+.menu-can{justify-self:center;max-height:72vh;width:auto;rotate:9deg;filter:drop-shadow(0 40px 40px rgba(0,0,0,.35))}

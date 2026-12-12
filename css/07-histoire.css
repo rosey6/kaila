@@ -1,0 +1,13 @@
+/* Kaïra · Paysage « Une table pour tous » et base du pied de page. */
+/* ===== Histoire et pied ===== */
+.story{position:relative;height:100vh;min-height:600px;overflow:hidden;background:var(--ink)}
+.story img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.story-fx{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s}
+.story-fx.on{opacity:1}
+.story-copy{position:relative;padding:clamp(90px,14vh,150px) clamp(18px,6vw,100px);display:grid;gap:22px;text-shadow:0 4px 26px rgba(30,0,30,.65)}
+.story-copy p{max-width:32ch;font-size:20px}
+.foot{position:relative;z-index:4;background:var(--ink);padding:clamp(70px,9vw,130px) clamp(16px,5vw,80px) 40px}
+.foot > svg{width:100%;height:auto;color:var(--cream);overflow:visible}
+.foot-cols{display:grid;grid-template-columns:1fr 1fr 2fr;gap:30px;margin-top:60px;padding-top:30px;border-top:1px solid rgba(255,243,224,.25)}
+.foot a{text-decoration:none}.foot a:hover{color:var(--sun)}
+.legal{font-size:13.5px;opacity:.7;margin-top:44px;padding-top:20px;border-top:1px solid rgba(255,243,224,.2)}

@@ -1,0 +1,15 @@
+/* Kaïra · Fond coloré, nom géant, canvas 3D, ingrédients. */
+/* ===== Décor fixe ===== */
+.world{position:fixed;inset:0;z-index:0;background:linear-gradient(180deg,var(--fd) 0%,color-mix(in srgb,var(--fc) 55%,var(--fd)) 20%,var(--fc) 44%,var(--fc) 62%,color-mix(in srgb,var(--fc) 45%,var(--fd)) 100%)}
+.diving .world{background:linear-gradient(90deg,var(--fd) 0%,var(--fd) 30%,var(--fc) 66%)}
+.giant{position:fixed;left:0;right:0;top:44%;translate:0 -50%;z-index:1;text-align:center;pointer-events:none;font-family:var(--display);font-weight:700;font-stretch:condensed;text-transform:uppercase;line-height:.8;white-space:nowrap}
+.giant span{display:inline-block;font-size:30vw;color:var(--cream);opacity:.95}
+.giant span.long{font-size:15.5vw}
+.giant span.in{animation:giant .8s cubic-bezier(.16,1,.3,1)}
+@keyframes giant{from{transform:translateY(.28em) scaleY(1.35);opacity:0}}
+.diving .giant{visibility:hidden}
+.after .giant,.after .world,.after .ings,.after .gl{visibility:hidden}
+.gl{position:fixed;inset:0;width:100%;height:100%;height:100lvh;z-index:2;pointer-events:none}
+.ings{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.ings.front{z-index:3}
+.ings img{position:absolute;left:0;top:0;height:auto;will-change:transform;filter:drop-shadow(0 22px 22px rgba(30,0,30,.35))}
