@@ -13,9 +13,15 @@ FLAVOURS = ["bissap", "gingembre", "bouye", "tamarin", "ananas-menthe", "citron-
 for d in (("assets", "ingredients"), ("assets", "paysage", "animation"), ("js", "donnees")):
     os.makedirs(os.path.join(ROOT, *d), exist_ok=True)
 
-def jpg_data(im, q=84):
-    b = io.BytesIO(); im.convert("RGB").save(b, "JPEG", quality=q)
-    return "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode()
+# WebP partout : à qualité égale, deux à dix fois plus léger que JPEG et PNG
+def webp_data(im, q=84):
+    b = io.BytesIO(); im.save(b, "WEBP", quality=q, method=6)
+    return "data:image/webp;base64," + base64.b64encode(b.getvalue()).decode()
+
+def fichier_data(*chemin):
+    """Masques et découpes : ce sont des valeurs, pas des photos, donc sans aucune perte."""
+    b = io.BytesIO(); Image.open(os.path.join(*chemin)).save(b, "WEBP", lossless=True, quality=100, method=6, exact=True)
+    return "data:image/webp;base64," + base64.b64encode(b.getvalue()).decode()
 
 # ---------- habillages et paysage ----------
 art = {}
@@ -27,27 +33,38 @@ for f in FLAVOURS:
         nw = int(h * target); im = im.crop(((w - nw) // 2, 0, (w - nw) // 2 + nw, h))
     else:
         nh = int(w / target); im = im.crop((0, h - nh, w, h))
-    art[f] = jpg_data(im.resize((2048, 978), Image.LANCZOS), 86)
+    art[f] = webp_data(im.resize((2048, 978), Image.LANCZOS), 86)
 for f in FLAVOURS:
     a = np.asarray(Image.open(os.path.join(HERE, "images", f"name-{f}.png")).convert("RGB")).astype(np.float32)
     spill = a[..., 2] - np.maximum(a[..., 0], a[..., 1])
     alpha = np.clip((150 - spill) / 110, 0, 1); alpha[spill < 40] = 1
     a[..., 2] = np.where(alpha < 0.999, np.minimum(a[..., 2], np.maximum(a[..., 0], a[..., 1]) + 12), a[..., 2])
     im = Image.fromarray(np.dstack([a, alpha * 255]).astype(np.uint8), "RGBA")
-    im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox()); im.thumbnail((1100, 1100), Image.LANCZOS)
-    b = io.BytesIO(); im.save(b, "PNG", optimize=True)
-    art["name-" + f] = "data:image/png;base64," + base64.b64encode(b.getvalue()).decode()
+    im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox())
+    im.thumbnail((670, 450), Image.LANCZOS)      # la taille exacte à laquelle il est dessiné sur l'étiquette
+    art["name-" + f] = webp_data(im, 92)
     print("lettrage", f, im.size)
-Image.open(os.path.join(HERE, "images", "paysage-portrait.png")).convert("RGB").save(os.path.join(ROOT, "assets", "paysage", "paysage-portrait.jpg"), quality=84)
-Image.open(os.path.join(HERE, "images", "paysage.png")).convert("RGB").save(os.path.join(ROOT, "assets", "paysage", "paysage.jpg"), quality=84)
-runpy.run_path(os.path.join(HERE, "masques.py"))
+
+# le paysage : les JPEG de travail restent dans sources/, le site reçoit des WebP
+TRAVAIL = os.path.join(HERE, "travail"); os.makedirs(TRAVAIL, exist_ok=True)
 for n in ("paysage", "paysage-portrait"):
-    art[n] = jpg_data(Image.open(os.path.join(ROOT, "assets", "paysage", n + ".jpg")), 82)
-    art["mask-" + n] = "data:image/png;base64," + base64.b64encode(open(os.path.join(ROOT, "assets", "paysage", "animation", "mask-" + n + ".png"), "rb").read()).decode()
-    art["fleurs-" + n] = "data:image/png;base64," + base64.b64encode(open(os.path.join(ROOT, "assets", "paysage", "animation", "fleurs-" + n + ".png"), "rb").read()).decode()
-    art["fond-" + n] = "data:image/jpeg;base64," + base64.b64encode(open(os.path.join(ROOT, "assets", "paysage", "animation", "fond-" + n + ".jpg"), "rb").read()).decode()
-    art["pivots-" + n] = json.load(open(os.path.join(ROOT, "assets", "paysage", "animation", "fleurs-" + n + ".json")))
+    im = Image.open(os.path.join(HERE, "images", n + ".png")).convert("RGB")
+    im.save(os.path.join(TRAVAIL, n + ".jpg"), quality=84)
+    im.save(os.path.join(ROOT, "assets", "paysage", n + ".webp"), quality=82, method=6)
 open(os.path.join(ROOT, "js", "donnees", "textures.js"), "w").write("window.KAIRA_ART=" + json.dumps(art) + ";")
+
+# un fichier par orientation, chargé seulement quand le visiteur approche du paysage
+runpy.run_path(os.path.join(HERE, "masques.py"))
+ANIM = os.path.join(ROOT, "assets", "paysage", "animation")
+for n in ("paysage", "paysage-portrait"):
+    pay = {
+        n: webp_data(Image.open(os.path.join(TRAVAIL, n + ".jpg")), 82),
+        "mask-" + n: fichier_data(ANIM, "mask-" + n + ".png"),
+        "fleurs-" + n: fichier_data(ANIM, "fleurs-" + n + ".png"),
+        "fond-" + n: webp_data(Image.open(os.path.join(ANIM, "fond-" + n + ".jpg")), 86),
+        "pivots-" + n: json.load(open(os.path.join(ANIM, "fleurs-" + n + ".json"))),
+    }
+    open(os.path.join(ROOT, "js", "donnees", n + ".js"), "w").write("Object.assign(window.KAIRA_ART," + json.dumps(pay) + ");")
 
 # ---------- ingrédients : détourage du fond bleu ----------
 ing = {}

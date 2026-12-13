@@ -77,8 +77,9 @@
 
   /* Habillage : illustration + LE logo (mêmes tracés que le logo validé) + lettrage dessiné de la saveur */
   function drawLabel(img, word) {
-    var c = document.createElement('canvas'); c.width = 2048; c.height = 978;
-    var g = c.getContext('2d');
+    var q = Math.min(screen.width, screen.height) < 600 ? 0.75 : 1;      // téléphone : presque moitié moins de mémoire
+    var c = document.createElement('canvas'); c.width = Math.round(2048 * q); c.height = Math.round(978 * q);
+    var g = c.getContext('2d'); g.scale(q, q);
     g.drawImage(img, 0, 0, 2048, 978);
     var sh = g.createRadialGradient(1024, 390, 80, 1024, 390, 590);
     sh.addColorStop(0, 'rgba(30,4,34,.86)'); sh.addColorStop(0.68, 'rgba(30,4,34,.55)'); sh.addColorStop(1, 'rgba(30,4,34,0)');
@@ -154,7 +155,7 @@
   }
   function setLabel(can, i) {
     if (can.userData.i === i) return;
-    can.userData.i = i; can.userData.label.material.map = labelTex[i]; can.userData.label.material.needsUpdate = true;
+    can.userData.i = i; can.userData.label.material.map = labelTex[i] || null; can.userData.label.material.needsUpdate = true;
   }
 
   function init3d() {
@@ -195,7 +196,8 @@
 
   }
 
-  /* photos des canettes (menu, caisse, panier) tirées de la même scène 3D */
+  /* photos des canettes (menu, caisse, panier) tirées de la même scène 3D, une par tâche.
+     Faites pendant que l'introduction couvre encore l'écran : le canevas n'est redimensionné qu'une fois. */
   function makeThumbs() {
     var W = 360, H = 640, pr = renderer.getPixelRatio();
     var s2 = new T.Scene(); s2.environment = scene.environment;
@@ -203,10 +205,15 @@
     var l = new T.DirectionalLight(0xfff0dc, 0.9); l.position.set(-4, 5, 7); s2.add(l);
     var c = makeCan(); s2.add(c);
     renderer.setPixelRatio(1); renderer.setSize(W, H, false);
-    F.forEach(function (f, i) { setLabel(c, i); renderer.render(s2, cam); thumbs[i] = renderer.domElement.toDataURL('image/png'); });
-    renderer.setPixelRatio(pr);
-    window.KAIRA_THUMBS = thumbs;
-    document.dispatchEvent(new Event('kaira:thumbs'));
+    return F.reduce(function (chain, f, i) {
+      return chain.then(function () {
+        setLabel(c, i); renderer.render(s2, cam); thumbs[i] = renderer.domElement.toDataURL('image/png');
+      }).then(breathe);
+    }, Promise.resolve()).then(function () {
+      renderer.setPixelRatio(pr);
+      window.KAIRA_THUMBS = thumbs;
+      document.dispatchEvent(new Event('kaira:thumbs'));
+    });
   }
 
   /* ---------- ingrédients flottants ---------- */
@@ -288,7 +295,7 @@
   }
   function diveBox(i) {
     if (short) return { x: W * 0.73, y: H * 0.55, h: H * 0.76 };
-    var copy = dive.children[i].firstElementChild, top = 76, bot = H - copy.offsetHeight - 40;
+    var top = 76, bot = H - (L.copy[i] || 0) - 40;
     var h = Math.max(130, Math.min((bot - top) * 0.9, W * 0.56 * 1.87));
     return { x: W / 2, y: top + Math.max(h, bot - top) / 2, h: h };
   }
@@ -306,16 +313,30 @@
   }
   function resize() {
     W = innerWidth; H = innerHeight; tall = W <= 820 && H > W * 0.9; short = H < 560 && W > H; compact = tall || short; narrow = tall;
+    measure();
     renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
     scene.fog.near = compact ? 15.6 : 11; scene.fog.far = compact ? 23 : 22;
     if (shown >= 0) fitGiant();
   }
 
   var fogC = null, t0 = performance.now();
+  var L = { diveTop: 0, ph: 1, copy: [] };                 // mesures de page, relues seulement quand elle change
+  var heroTexts = $$('.hero h1,.hint'), lastHf = -1, lastOut = -1;
+  function measure() {
+    L.diveTop = dive.offsetTop; L.ph = dive.firstElementChild.offsetHeight || H;
+    L.copy = $$('.panel', dive).map(function (s) { return s.firstElementChild.offsetHeight; });
+  }
   function frame(now) {
     requestAnimationFrame(frame);
     var t = (now - t0) / 1000, y = window.scrollY;
-    var diveTop = dive.offsetTop, ph = dive.firstElementChild.offsetHeight || H;
+    var diveTop = L.diveTop, ph = L.ph;
+    /* passé la plongée, la 3D n'est plus à l'écran : on arrête tout calcul */
+    var after = y > diveTop + 5.55 * ph;
+    document.body.classList.toggle('after', after);
+    if (after || document.body.classList.contains('menu-open')) {
+      if (after) { document.body.classList.remove('diving'); sprites.forEach(function (s) { if (s.el.style.display !== 'none') s.el.style.display = 'none'; }); }
+      return;
+    }
     var k = smooth(clamp(y / diveTop, 0, 1));                       // ronde -> canette seule
     var p = clamp((y - diveTop) / ph, 0, 5);                        // position dans la plongée
     var base = Math.floor(p), fr = p - base;
@@ -324,7 +345,7 @@
     var idx = k < 0.5 ? cur : Math.round(pe);
     theme(idx);
     var hf = clamp(1 - k * 2.6, 0, 1);
-    $$('.hero h1,.hint').forEach(function (el) { el.style.opacity = hf; el.style.visibility = hf ? '' : 'hidden'; });
+    if (hf !== lastHf) { lastHf = hf; heroTexts.forEach(function (el) { el.style.opacity = hf; el.style.visibility = hf ? '' : 'hidden'; }); }
 
     angle += (target - angle) * (reduce ? 1 : 0.085);
     var R = narrow ? 3.4 : 4.4, baseScale = narrow ? 0.82 : 1;
@@ -398,11 +419,9 @@
       s.el.style.transform = 'translate3d(' + (x * W / 100 + mx * -38 * s.depth) + 'px,' + ((yy + bob) * H / 100 + my * -26 * s.depth) + 'px,0) translate(-50%,-50%) scale(' + (0.3 + 0.7 * e) + ') rotate(' + (s.rot * e + Math.sin(t * 0.5 + s.ph) * 7) + 'deg)';
     });
 
-    $('#gl').style.opacity = 1 - out;
-    var after = y > diveTop + 5.55 * ph;
-    document.body.classList.toggle('after', after);
-    document.body.classList.toggle('diving', k > 0.5 && !after);
-    if (!after) renderer.render(scene, camera);
+    if (out !== lastOut) { lastOut = out; renderer.domElement.style.opacity = 1 - out; }
+    document.body.classList.toggle('diving', k > 0.5);
+    renderer.render(scene, camera);
   }
 
   /* ---------- introduction ---------- */
@@ -421,25 +440,23 @@
 
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   window.scrollTo(0, 0);
+  /* les images se décodent tout de suite, hors du fil principal */
+  var imgs = {}, decoded = Promise.all(F.reduce(function (l, f) { return l.concat(f.id, 'name-' + f.id); }, []).map(function (key) {
+    var im = new Image(); im.src = ART[key]; imgs[key] = im;
+    return im.decode();
+  }));
+  /* rend la main au navigateur entre deux étapes lourdes */
+  function breathe() { return new Promise(function (ok) { setTimeout(ok, 0); }); }
+
   function boot3d() {
-  try {
-    init3d();
-    var done = 0, imgs = {}, keys = [];
-    F.forEach(function (f) { keys.push(f.id, 'name-' + f.id); });
-    keys.forEach(function (key) {
-      var im = new Image();
-      im.onload = function () {
-        imgs[key] = im;
-        if (++done < keys.length) return;
-        F.forEach(function (f, k) { labelTex[k] = drawLabel(imgs[f.id], imgs['name-' + f.id]); });
-        ring.concat([solo]).forEach(function (c) { var n = c.userData.i; c.userData.i = -1; setLabel(c, n); });
-        makeThumbs(); resize(); window.addEventListener('resize', resize);
-        requestAnimationFrame(frame); markReady();
-      };
-      im.onerror = fail;
-      im.src = ART[key];
-    });
-  } catch (err) { console.warn('3D indisponible', err); fail(); }
+    var chain = decoded.then(function () { init3d(); }).then(breathe);
+    F.forEach(function (f, k) { chain = chain.then(function () { labelTex[k] = drawLabel(imgs[f.id], imgs['name-' + f.id]); }).then(breathe); });
+    chain.then(function () {
+      ring.concat([solo]).forEach(function (c) { var n = c.userData.i; c.userData.i = -1; setLabel(c, n); });
+    }).then(makeThumbs).then(function () {
+      resize(); window.addEventListener('resize', resize);
+      requestAnimationFrame(frame); markReady();
+    }).catch(function (err) { console.warn('3D indisponible', err); fail(); });
   }
   setTimeout(boot3d, reduce ? 0 : 2150);
 })();

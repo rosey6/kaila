@@ -33,7 +33,7 @@ SCENES = {
 }
 
 for name, sc in SCENES.items():
-    im = np.asarray(Image.open(os.path.join(IMG, name + ".jpg")).convert("RGB")).astype(np.float32)
+    im = np.asarray(Image.open(os.path.join(ROOT, "sources", "travail", name + ".jpg")).convert("RGB")).astype(np.float32)
     H, W = im.shape[:2]
     r, g, b = im[..., 0], im[..., 1], im[..., 2]
     green = ((g > r * 0.62) & (g > b * 1.05) & (r < 200)).astype(np.uint8)

@@ -28,14 +28,18 @@ Kaira/
 │   ├── scene.js            canettes 3D, ronde, défilement des saveurs, menu, introduction
 │   ├── boutique.js         prix, caisse, panier, code promo, message WhatsApp
 │   ├── paysage.js          eau, feuillages et hibiscus animés
-│   ├── donnees/            fichiers générés (logo, liste des ingrédients, images pour la 3D)
+│   ├── donnees/            fichiers générés :
+│   │       donnees.js              logo et liste des ingrédients
+│   │       textures.js             étiquettes et noms pour la 3D
+│   │       paysage.js              paysage, écran large (chargé à l'approche)
+│   │       paysage-portrait.js     paysage, écran vertical (idem)
 │   └── vendor/             three.min.js (Three.js r128, licence MIT)
 │
 ├── assets/
 │   ├── favicon.png, logo.svg
 │   ├── ingredients/        fruits et fleurs détourés, 4 par saveur
 │   └── paysage/            les deux dessins (écran large et écran vertical)
-│       └── animation/          masques et découpes qui disent ce qui bouge
+│       └── animation/          masques et découpes (fabrication seulement)
 │
 └── sources/                Ce qui sert à fabriquer le site. Inutile à mettre en ligne.
     ├── gabarit.html            le HTML à modifier
@@ -44,10 +48,11 @@ Kaira/
     ├── generer-images.py       étiquettes, ingrédients, paysage large (Codex CLI)
     ├── generer-lettrages.py    noms des saveurs (Codex CLI)
     ├── images/                 images originales
+    ├── travail/                copies intermédiaires, recréées à chaque construction
     └── prompts/                texte des demandes d'images
 ```
 
-Pour la mise en ligne, envoyer `index.html`, `css/`, `js/` et `assets/`.
+Pour la mise en ligne, envoyer `index.html`, `css/`, `js/` et `assets/` (le dossier `assets/paysage/animation/` peut rester chez vous).
 
 ## Modifier le site
 
@@ -68,6 +73,15 @@ python sources/construire.py
 ```
 
 Il faut Python 3 avec `numpy`, `opencv-python` et `pillow`. La reconstruction prend environ une minute (découpe des fleurs).
+
+## Ce qui garde le site léger
+
+- Les images sont en **WebP**. Environ 5 Mo à l'ouverture.
+- Le paysage n'est chargé qu'à l'approche, et seulement celui qui correspond à l'orientation de l'écran.
+- La 3D se prépare en petites étapes derrière l'animation du logo, puis s'arrête dès qu'on a dépassé les saveurs.
+- Sur téléphone, les étiquettes sont calculées en plus petit. Le paysage est dessiné 30 fois par seconde.
+
+Pour ne pas l'alourdir : toujours passer par `sources/construire.py` quand une image change.
 
 ## Prix actuels
 

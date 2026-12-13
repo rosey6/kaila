@@ -2,9 +2,9 @@
    herbes, feuilles du premier plan, ciel et collines restent fixes. */
 (function () {
   'use strict';
-  var ART = window.KAIRA_ART || {};
+  var ART = window.KAIRA_ART;
   var sec = document.getElementById('histoire'), img = document.getElementById('storyImg');
-  if (!sec || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!sec || !ART || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   var cv = document.createElement('canvas'); cv.className = 'story-fx'; cv.setAttribute('aria-hidden', 'true');
   var gl = cv.getContext('webgl', { antialias: false, powerPreference: 'low-power' });
@@ -86,9 +86,20 @@
     var box = w / h, pic = iw / ih;                        // même recadrage que l'image en « cover »
     gl.uniform2f(uScale, box > pic ? 1 : box / pic, box > pic ? pic / box : 1);
   }
+  /* les images du paysage pèsent leur poids : on ne les lit qu'à l'approche, pour la bonne orientation.
+     Une balise <script> (et non fetch) pour que le site marche aussi en double-cliquant sur index.html. */
+  var asked = {};
+  function fetchArt(want, then) {
+    if (ART[want]) { then(); return; }
+    if (asked[want]) return;
+    var s = asked[want] = document.createElement('script');
+    s.src = 'js/donnees/' + want + '.js'; s.onload = then; s.onerror = function () { asked[want] = null; };
+    document.head.appendChild(s);
+  }
   function load() {
     var want = portrait.matches ? 'paysage-portrait' : 'paysage';
     if (want === key) { size(); return; }
+    if (!ART[want]) { fetchArt(want, load); return; }
     key = want; ready = false;
     var srcs = [want, 'mask-' + want, 'fond-' + want, 'fleurs-' + want], ims = [], n = 0;
     var done = function () {
@@ -105,15 +116,18 @@
   }
   function loop() {
     cancelAnimationFrame(run);
+    var last = 0;
     (function frame(now) {
       if (!ready || !seen || document.hidden) return;
+      run = requestAnimationFrame(frame);
+      if (now - last < 30) return;                 // 30 images par seconde suffisent à un mouvement lent
+      last = now;
       gl.uniform1f(uT, (now || 0) / 1000 * PACE % 3600); gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (!cv.classList.contains('on')) cv.classList.add('on');
-      run = requestAnimationFrame(frame);
     })(performance.now());
   }
   img.parentNode.parentNode.insertBefore(cv, img.parentNode.nextSibling);
-  new IntersectionObserver(function (en) { seen = en[0].isIntersecting; if (seen) { load(); loop(); } }, { rootMargin: '200px' }).observe(sec);
+  new IntersectionObserver(function (en) { seen = en[0].isIntersecting; if (seen) { load(); loop(); } }, { rootMargin: '1200px' }).observe(sec);
   window.addEventListener('resize', function () { if (seen) load(); });
   document.addEventListener('visibilitychange', loop);
 })();
