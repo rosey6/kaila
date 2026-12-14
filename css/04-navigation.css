@@ -13,7 +13,7 @@
 .cart-pill > svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .cart-pill .handle{transition:transform 200ms var(--ease-out)}
 .cart-pill b{position:absolute;top:-4px;right:-4px;min-width:24px;height:24px;border-radius:99px;background:var(--sun);color:var(--ink);display:grid;place-content:center;font-size:13px;padding:0 6px;border:2px solid var(--cream)}
-.after .top{background:linear-gradient(var(--ink),transparent)}
+.under .top{background:linear-gradient(var(--ink),transparent)}
 
 /* ===== Menu plein écran ===== */
 .menu{--mc:#c81453;position:fixed;inset:0;z-index:35;background:var(--mc);display:grid;grid-template-columns:1.4fr 1fr;align-items:center;padding:100px clamp(20px,6vw,90px) 40px;clip-path:circle(0% at calc(100% - 170px) 45px);transition:clip-path .7s cubic-bezier(.76,0,.24,1),background-color .45s;overflow:auto}

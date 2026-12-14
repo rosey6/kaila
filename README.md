@@ -77,7 +77,9 @@ Il faut Python 3 avec `numpy`, `opencv-python` et `pillow`. La reconstruction pr
 ## Ce qui garde le site léger
 
 - Les images sont en **WebP**. Environ 5 Mo à l'ouverture.
-- Le paysage n'est chargé qu'à l'approche, et seulement celui qui correspond à l'orientation de l'écran.
+- Le paysage se prépare quand la page est immobile (ou à l'approche), et seulement celui de l'orientation de l'écran.
+- **Ne rien faire qui oblige à recalculer la page pendant le défilement** : les couleurs de fond et les noms géants sont préparés d'avance et changent par opacité.
+- Sur un appareil qui peine, la 3D est dessinée un peu moins fin.
 - La 3D se prépare en petites étapes derrière l'animation du logo, puis s'arrête dès qu'on a dépassé les saveurs.
 - Sur téléphone, les étiquettes sont calculées en plus petit. Le paysage est dessiné 30 fois par seconde.
 

@@ -105,14 +105,18 @@
     var done = function () {
       if (++n < srcs.length || want !== key) return;
       iw = ims[0].width; ih = ims[0].height;
-      ims.forEach(function (im, unit) { texture(unit, im); });
       var piv = new Float32Array(12), ph = new Float32Array(6);
       piv.fill(-9);
       (ART['pivots-' + want] || []).forEach(function (f, i) { piv[i * 2] = f.px; piv[i * 2 + 1] = f.py; ph[i] = f.ph; });
       gl.uniform2fv(gl.getUniformLocation(prog, 'piv[0]'), piv); gl.uniform1fv(gl.getUniformLocation(prog, 'ph[0]'), ph);
-      size(); ready = true; loop();
+      (function upload(unit) {
+        if (want !== key) return;
+        texture(unit, ims[unit]);
+        if (unit < ims.length - 1) { setTimeout(function () { upload(unit + 1); }, 60); return; }
+        size(); ready = true; loop();
+      })(0);
     };
-    srcs.forEach(function (id, i) { ims[i] = new Image(); ims[i].onload = done; ims[i].src = ART[id]; });
+    srcs.forEach(function (id, i) { ims[i] = new Image(); ims[i].src = ART[id]; ims[i].decode().then(done, function () {}); });
   }
   function loop() {
     cancelAnimationFrame(run);
@@ -128,6 +132,19 @@
   }
   img.parentNode.parentNode.insertBefore(cv, img.parentNode.nextSibling);
   new IntersectionObserver(function (en) { seen = en[0].isIntersecting; if (seen) { load(); loop(); } }, { rootMargin: '1200px' }).observe(sec);
-  window.addEventListener('resize', function () { if (seen) load(); });
+  /* une fois le site ouvert, on prépare le paysage quand la page est immobile depuis un moment,
+     pour que rien ne se fige en plein défilement ni à l'arrivée sur le paysage */
+  var quiet;
+  function later() {
+    clearTimeout(quiet);
+    quiet = setTimeout(function () { window.removeEventListener('scroll', later); if (!ready) load(); }, 1800);
+  }
+  document.addEventListener('kaira:thumbs', function () { window.addEventListener('scroll', later, { passive: true }); later(); });
+  var width = window.innerWidth;
+  window.addEventListener('resize', function () {
+    if (!seen) return;
+    if (window.innerWidth === width && ready) { if (cv.clientHeight && Math.abs(cv.clientHeight - img.clientHeight) < 2) return; }
+    width = window.innerWidth; load();
+  });
   document.addEventListener('visibilitychange', loop);
 })();

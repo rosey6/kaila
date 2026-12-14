@@ -8,9 +8,9 @@
   .foot-cols{grid-template-columns:1fr 1fr}.legal{grid-column:1/-1}
 }
 @media(max-width:820px){
-  .diving .world{background:linear-gradient(180deg,var(--fc) 0%,var(--fc) 36%,var(--fd) 60%)}
+  .diving .world i{background:linear-gradient(180deg,var(--fc) 0%,var(--fc) 36%,var(--fd) 60%)}
   :root{--ing:clamp(64px,19vw,120px)}
-  .giant{top:40%}.giant span{font-size:38vw}.giant span.long{font-size:17vw}
+  .giant span{top:40%;font-size:38vw}.giant span.long{font-size:17vw}
   .panel{align-items:flex-end;padding:0 16px 26px}
   .panel-copy{max-width:100%;gap:12px}
   .panel h2{font-size:clamp(46px,14vw,80px)}
@@ -48,7 +48,7 @@
   .panel-buy{flex-wrap:wrap;gap:8px}
   .panel-buy .buy{flex:0 0 auto;min-width:0;min-height:40px;padding:4px 6px 4px 16px;gap:10px;font-size:14px}
   .panel-buy .buy b{padding:5px 12px}
-  .diving .world{background:linear-gradient(90deg,var(--fd) 0%,var(--fd) 34%,var(--fc) 68%)}
+  .diving .world i{background:linear-gradient(90deg,var(--fd) 0%,var(--fd) 34%,var(--fc) 68%)}
   .story{height:auto;min-height:100vh}
   .story h2,.crate-head h2{font-size:clamp(36px,14vh,64px)}
   .story-copy{padding:70px 4vw 24px;gap:12px}
@@ -76,7 +76,7 @@
   .panel-buy{display:grid;gap:10px}
   .panel-buy .buy{justify-self:start;width:auto;flex:none;min-width:0;min-height:46px;gap:14px;padding:5px 5px 5px 20px;font-size:15px}
   .panel-buy .buy b{padding:8px 14px}
-  .diving .world{background:linear-gradient(180deg,var(--fc) 0%,var(--fc) 40%,var(--fd) 66%)}
+  .diving .world i{background:linear-gradient(180deg,var(--fc) 0%,var(--fc) 40%,var(--fd) 66%)}
   .top{padding:14px 14px}
 }
 @media (max-width:820px) and (orientation:portrait) and (max-height:700px){

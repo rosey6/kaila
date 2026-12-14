@@ -26,6 +26,17 @@
     dive.appendChild(s);
   });
 
+  /* ---------- décor et noms géants, préparés d'avance ---------- */
+  var world = $('#world');
+  var layers = F.map(function (f) {
+    var i = document.createElement('i'); i.style.setProperty('--fc', f.c); i.style.setProperty('--fd', f.d);
+    return world.appendChild(i);
+  });
+  var giants = F.map(function (f) {
+    var g = document.createElement('span'); g.textContent = f.name; if (f.name.length > 10) g.className = 'long';
+    return $('#giant').appendChild(g);
+  });
+
   /* ---------- menu plein écran ---------- */
   var menu = $('#menu'), menuBtn = $('#menuBtn');
   F.forEach(function (f, i) {
@@ -155,12 +166,14 @@
   }
   function setLabel(can, i) {
     if (can.userData.i === i) return;
-    can.userData.i = i; can.userData.label.material.map = labelTex[i] || null; can.userData.label.material.needsUpdate = true;
+    can.userData.i = i;
+    var m = can.userData.label.material, first = !m.map;
+    m.map = labelTex[i] || null; if (first) m.needsUpdate = true;      // recompiler seulement quand la première étiquette arrive
   }
 
   function init3d() {
     renderer = new T.WebGLRenderer({ canvas: $('#gl'), antialias: true, alpha: true, preserveDrawingBuffer: false });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Math.min(screen.width, screen.height) < 600 ? 1.5 : 1.75));
     renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
     scene = new T.Scene(); scene.environment = envMap(); scene.fog = new T.Fog(new T.Color(F[0].c), 11, 22);
     camera = new T.PerspectiveCamera(30, 1, 0.1, 60); camera.position.set(0, 0.25, 14.9);
@@ -222,6 +235,7 @@
   F.forEach(function (f, i) {
     (D.ing[f.id] || []).forEach(function (src, k) {
       var s = SLOTS[k % SLOTS.length], img = document.createElement('img'); img.src = src; img.alt = '';
+      img.decoding = 'async'; if (img.decode) img.decode().catch(function () {});   // décodée avant d'apparaître
       img.style.width = 'calc(var(--ing) * ' + s[2] + ')';
       $('#ingFront').appendChild(img);
       sprites.push({ el: img, f: i, n: k, w: img.style.width, x: s[0], y: s[1], depth: s[2], ph: k * 1.7 + i, rot: (k % 2 ? 1 : -1) * (8 + k * 4) });
@@ -247,7 +261,7 @@
   var px = -1e4, py = -1e4;
   function pick(e) {
     if (!camera || window.scrollY > 60) return -1;
-    ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ptr, camera);
+    ptr.set(e.clientX / W * 2 - 1, -(e.clientY / H) * 2 + 1); ray.setFromCamera(ptr, camera);
     var hit = ray.intersectObjects(ring, true)[0]; if (!hit) return -1;
     var o = hit.object; while (o && ring.indexOf(o) < 0) o = o.parent;
     return o ? ring.indexOf(o) : -1;
@@ -263,10 +277,16 @@
     var i = pick(e); if (i < 0) return;
     if (i === cur) { spin[i] += Math.PI * 2; burst[i] = 0.15; auto = false; } else select(i, true);
   });
-  hero.addEventListener('pointerdown', function (e) { if (e.target.closest('button,a')) return; dragging = true; moved = 0; lastX = e.clientX; auto = false; hero.classList.add('drag'); });
+  hero.addEventListener('pointerdown', function (e) { if (e.target.closest('button,a')) return; dragging = true; moved = 0; lastX = startX = e.clientX; startY = e.clientY; sideways = e.pointerType !== 'touch'; auto = false; hero.classList.add('drag'); });
+  var startX = 0, startY = 0, sideways = true;
   window.addEventListener('pointermove', function (e) {
     mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5;
     if (!dragging) return;
+    if (!sideways) {                                 // un défilement vertical ne doit pas changer de saveur
+      var ax = Math.abs(e.clientX - startX), ay = Math.abs(e.clientY - startY);
+      if (ax < 10 || ax < ay * 1.4) return;
+      sideways = true; lastX = e.clientX;
+    }
     var dx = e.clientX - lastX; lastX = e.clientX; target += dx * 0.006; moved += Math.abs(dx);
   });
   var release = function () {
@@ -278,24 +298,29 @@
   setInterval(function () { if (auto && started && window.scrollY < 40 && !document.hidden && !reduce) select(cur + 1); }, 4200);
 
   function theme(i) {
-    if (shown === i) return; shown = i;
-    var f = F[i], root = document.documentElement;
-    root.style.setProperty('--fc', f.c); root.style.setProperty('--fd', f.d);
-    var g = $('#giant span'); g.textContent = f.name; g.classList.toggle('long', f.name.length > 10);
-    g.classList.remove('in'); void g.offsetWidth; g.classList.add('in');
-    if (W) fitGiant();
+    if (shown === i) return;
+    var was = shown; shown = i;
+    var layer = layers[i];
+    world.appendChild(layer); layer.style.visibility = 'visible';       // la nouvelle couleur passe devant et se fond
+    var tidy = function () { if (shown !== i) return; layers.forEach(function (l, n) { if (n !== i) l.style.visibility = ''; }); };
+    if (was < 0 || reduce || !layer.animate) tidy();
+    else layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: 'ease' }).onfinish = tidy;
+    document.body.style.backgroundColor = F[i].d;
+    if (was >= 0) giants[was].classList.remove('on');
+    var g = giants[i]; g.classList.add('on');
+    if (!reduce && g.animate) g.animate([{ transform: 'translateY(.28em) scaleY(1.35)', opacity: 0 }, { transform: 'none', opacity: 0.95 }], { duration: 700, easing: 'cubic-bezier(.16,1,.3,1)' });
   }
 
-  var W = 0, H = 0, narrow = false, tall = false, short = false, compact = false;
+  var W = 0, H = 0, S = 0, narrow = false, tall = false, short = false, compact = false;
   /* la place réellement libre : sous le titre du héros, ou au-dessus du texte d'une saveur */
   function heroBox() {
-    if (short) return { x: W / 2, y: H * 0.55, h: H * 0.8 };
-    var top = 138, bot = H - 24;
+    if (short) return { x: W / 2, y: S * 0.55, h: S * 0.8 };
+    var top = 138, bot = S - 24;
     return { x: W / 2, y: (top + bot) / 2, h: Math.min((bot - top) * 0.86, W * 0.66 * 1.87) };
   }
   function diveBox(i) {
-    if (short) return { x: W * 0.73, y: H * 0.55, h: H * 0.76 };
-    var top = 76, bot = H - (L.copy[i] || 0) - 40;
+    if (short) return { x: W * 0.73, y: S * 0.55, h: S * 0.76 };
+    var top = 76, bot = S - (L.copy[i] || 0) - 40;
     var h = Math.max(130, Math.min((bot - top) * 0.9, W * 0.56 * 1.87));
     return { x: W / 2, y: top + Math.max(h, bot - top) / 2, h: h };
   }
@@ -303,40 +328,75 @@
     var wpp = 7.985 / H, s = b.h * wpp / 3.75;
     return { x: (b.x - W / 2) * wpp, y: 0.1 + (H / 2 - b.y) * wpp - 0.1 * s, s: s };
   }
-  /* le nom géant tient toujours dans la largeur */
-  function fitGiant() {
-    var g = $('#giant span'); g.style.fontSize = '';
-    var w = g.offsetWidth, max = W * (short ? 0.6 : 0.94);
-    if (w > max) g.style.fontSize = (parseFloat(getComputedStyle(g).fontSize) * max / w) + 'px';
-    var hb = compact ? heroBox() : null; $('#giant').style.top = compact ? (short ? hb.y : Math.max(84 + g.offsetHeight * 0.5 + 4, hb.y - hb.h * 0.52 - g.offsetHeight * 0.45)) + 'px' : '';
-    $('#giant').style.left = short ? '36%' : '';
+  /* les noms géants tiennent toujours dans la largeur : mesurés ici seulement */
+  function fitGiants() {
+    var max = W * (short ? 0.6 : 0.94), hb = compact ? heroBox() : null;
+    giants.forEach(function (g) {
+      g.style.fontSize = ''; g.style.top = ''; g.style.left = short ? '36%' : '';
+      var w = g.offsetWidth;
+      if (w > max) g.style.fontSize = (parseFloat(getComputedStyle(g).fontSize) * max / w) + 'px';
+      if (hb) g.style.top = (short ? hb.y : Math.max(84 + g.offsetHeight * 0.5 + 4, hb.y - hb.h * 0.52 - g.offsetHeight * 0.45)) + 'px';
+    });
   }
   function resize() {
-    W = innerWidth; H = innerHeight; tall = W <= 820 && H > W * 0.9; short = H < 560 && W > H; compact = tall || short; narrow = tall;
-    measure();
+    var el = renderer.domElement, w = el.clientWidth || innerWidth, h = el.clientHeight || innerHeight;
+    var same = w === W && h === H;
+    W = w; H = h;                                       // le canevas fait 100lvh : la barre du navigateur ne le change pas
+    tall = innerWidth <= 820 && H > W * 0.9; short = H < 560 && W > H; compact = tall || short; narrow = tall;
+    var ph = dive.firstElementChild.offsetHeight || H;
+    S = compact ? Math.min(ph, H) : H;
+    measure(); fitGiants();
+    if (same) return;                                   // rien à réallouer pendant qu'on défile
     renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
     scene.fog.near = compact ? 15.6 : 11; scene.fog.far = compact ? 23 : 22;
-    if (shown >= 0) fitGiant();
   }
 
   var fogC = null, t0 = performance.now();
-  var L = { diveTop: 0, ph: 1, copy: [] };                 // mesures de page, relues seulement quand elle change
+  var L = { diveTop: 0, ph: 1, crate: 1e9, copy: [] };                 // mesures de page, relues seulement quand elle change
   var heroTexts = $$('.hero h1,.hint'), lastHf = -1, lastOut = -1;
   function measure() {
     L.diveTop = dive.offsetTop; L.ph = dive.firstElementChild.offsetHeight || H;
-    L.copy = $$('.panel', dive).map(function (s) { return s.firstElementChild.offsetHeight; });
+    L.crate = $('#caisse').offsetTop;
+    copies = $$('.panel-copy', dive);
+    L.copy = copies.map(function (c) { return c.offsetHeight; });
+  }
+  var copies = [], faded = [], smoothY = null, last = 0, slow = 0, seenFrames = 0;
+  var ease = function (k, dt) { return 1 - Math.pow(1 - k, dt / 16.7); };       // même vitesse à 30 ou 120 images
+  /* téléphone debout : le texte s'efface en remontant, avant de passer sur la canette */
+  function fadeCopies(y) {
+    var pos = (y - L.diveTop) / L.ph;
+    for (var i = 0; i < copies.length; i++) {
+      var o = tall ? Math.round(clamp(1 - (pos - i - 0.05) / 0.2, 0, 1) * 20) / 20 : 1;
+      if (faded[i] === o) continue;
+      faded[i] = o; copies[i].style.opacity = o === 1 ? '' : o; copies[i].style.visibility = o ? '' : 'hidden';
+    }
+  }
+  /* appareil qui peine : on dessine la 3D un peu moins fin, plutôt que de saccader */
+  function watch(dt) {
+    if (dt > 26) slow++;
+    if (++seenFrames < 45) return;
+    var pr = renderer.getPixelRatio();
+    if (slow > 22 && pr > 1.25) { renderer.setPixelRatio(Math.max(1.25, pr - 0.25)); renderer.setSize(W, H, false); }
+    slow = 0; seenFrames = 0;
   }
   function frame(now) {
     requestAnimationFrame(frame);
-    var t = (now - t0) / 1000, y = window.scrollY;
+    var t = (now - t0) / 1000, raw = window.scrollY, dt = Math.min(80, last ? now - last : 16.7); last = now;
     var diveTop = L.diveTop, ph = L.ph;
-    /* passé la plongée, la 3D n'est plus à l'écran : on arrête tout calcul */
-    var after = y > diveTop + 5.55 * ph;
+    /* la caisse couvre tout l'écran : plus rien à dessiner derrière */
+    var after = raw > L.crate + 48;
     document.body.classList.toggle('after', after);
+    document.body.classList.toggle('under', raw > L.crate - 70);     // fond clair sous le logo : voile sombre en haut
     if (after || document.body.classList.contains('menu-open')) {
-      if (after) { document.body.classList.remove('diving'); sprites.forEach(function (s) { if (s.el.style.display !== 'none') s.el.style.display = 'none'; }); }
+      if (after) { document.body.classList.remove('diving'); sprites.forEach(function (s) { if (s.el.style.display !== 'none') s.el.style.display = 'none'; }); smoothY = raw; }
       return;
     }
+    watch(dt);
+    fadeCopies(raw);
+    /* la molette avance par à-coups : la canette, elle, suit en douceur */
+    if (smoothY === null || reduce || Math.abs(raw - smoothY) > H * 1.6) smoothY = raw; else smoothY += (raw - smoothY) * ease(0.22, dt);
+    if (Math.abs(raw - smoothY) < 0.5) smoothY = raw;
+    var y = smoothY;
     var k = smooth(clamp(y / diveTop, 0, 1));                       // ronde -> canette seule
     var p = clamp((y - diveTop) / ph, 0, 5);                        // position dans la plongée
     var base = Math.floor(p), fr = p - base;
@@ -347,7 +407,7 @@
     var hf = clamp(1 - k * 2.6, 0, 1);
     if (hf !== lastHf) { lastHf = hf; heroTexts.forEach(function (el) { el.style.opacity = hf; el.style.visibility = hf ? '' : 'hidden'; }); }
 
-    angle += (target - angle) * (reduce ? 1 : 0.085);
+    angle += (target - angle) * (reduce ? 1 : ease(0.085, dt));
     var R = narrow ? 3.4 : 4.4, baseScale = narrow ? 0.82 : 1;
     var lift = narrow ? -0.62 : 0.02;
 
@@ -366,7 +426,7 @@
       }
       var a = i * STEP + angle, front = (Math.cos(a) + 1) / 2;
       var spread = 1 + k * 1.7;
-      c.position.set(Math.sin(a) * R * spread, lift + Math.sin(t * 1.3 + i) * 0.07 + (1 - front) * 0.35 + k * (i % 2 ? 3.2 : -3.2), Math.cos(a) * R - k * 3);
+      c.position.set(Math.sin(a) * R * spread, lift + Math.sin(t * 1.3 + i) * 0.07 + (1 - front) * 0.35 + k * k * (i % 2 ? 11 : -11), Math.cos(a) * R - k * 3);
       pop[i] += ((hovered === i && k < 0.05 ? 1 : 0) - pop[i]) * 0.14;
       var turn = spin[i] * 0.09; spin[i] -= turn; c.userData.turned = (c.userData.turned || 0) + turn;
       c.position.y += pop[i] * 0.28;
@@ -397,7 +457,7 @@
 
     /* ingrédients : ils jaillissent de derrière la canette de la saveur active */
     var settle = k < 0.5 ? 1 - k * 2 : clamp(1 - Math.abs(p - pe) - Math.abs(pe - Math.round(pe)) * 2, 0, 1) * clamp(k * 2 - 1, 0, 1);
-    for (var q = 0; q < 6; q++) burst[q] += ((q === idx && started ? Math.max(0, settle) * (1 - out) : 0) - burst[q]) * 0.085;
+    for (var q = 0; q < 6; q++) burst[q] += ((q === idx && started ? Math.max(0, settle) * (1 - out) : 0) - burst[q]) * ease(0.085, dt);
     var cx = (k > 0.5 && !narrow) ? 68 : 50, cy = narrow ? 36 : 50;
     var sbox = compact ? (k < 0.5 ? heroBox() : diveBox(idx)) : null;
     sprites.forEach(function (s) {
@@ -421,7 +481,7 @@
 
     if (out !== lastOut) { lastOut = out; renderer.domElement.style.opacity = 1 - out; }
     document.body.classList.toggle('diving', k > 0.5);
-    renderer.render(scene, camera);
+    if (out < 0.99) renderer.render(scene, camera);
   }
 
   /* ---------- introduction ---------- */
