@@ -1,4 +1,6 @@
-# Kaïra
+# Kaïra, version aérée
+
+> Variante de la version `Kaira` (laissée intacte pour comparer) : fonds clairs teintés par saveur, nom de la saveur en filigrane derrière la canette, et **une canette qui se coupe à chaque saveur** pour montrer ses ingrédients à l'intérieur : en 2 pour un ingrédient, en 3 pour deux. Voir `makeCan`, `arrange`, `PARTS`, `CUTS` et le calendrier `dec` dans `js/scene.js`. Chaque saveur occupe 1,7 écran de défilement (`.panel` dans `css/05-accueil-saveurs.css`).
 
 Site de la marque de boissons Kaïra : six saveurs en canette, avec caisse à composer, panier et commande envoyée sur WhatsApp.
 

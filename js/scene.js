@@ -10,6 +10,18 @@
     { id: 'ananas-menthe', name: 'Ananas menthe', story: 'Ananas mûr et feuilles de menthe.', c: '#5f9e12', d: '#1f4206' },
     { id: 'citron-gingembre', name: 'Citron gingembre', story: 'Citron pour l’acidité, gingembre pour le piquant.', c: '#d9a400', d: '#6b4300' }
   ];
+  /* ce qu'on voit quand la canette se décompose : [numéro de l'image, légende] */
+  var PARTS = { 'bissap': [[0, 'Fleur d’hibiscus'], [3, 'Feuille d’hibiscus']], 'gingembre': [[0, 'Gingembre frais'], [3, 'Rondelle de gingembre']],
+    'bouye': [[0, 'Pulpe de bouye'], [2, 'Fruit du baobab']], 'tamarin': [[0, 'Pulpe de tamarin'], [2, 'Gousse de tamarin']],
+    'ananas-menthe': [[0, 'Ananas'], [4, 'Menthe']], 'citron-gingembre': [[1, 'Citron'], [0, 'Gingembre']] };
+  function mix(a, b, t) {
+    var A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16), c = 0;
+    [16, 8, 0].forEach(function (sh) { var x = (A >> sh) & 255, y = (B >> sh) & 255; c |= Math.round(x + (y - x) * t) << sh; });
+    return '#' + ('000000' + c.toString(16)).slice(-6);
+  }
+  /* teintes claires : fond de la saveur, et son nom en filigrane */
+  var CUTS = { 'citron-gingembre': 2, 'ananas-menthe': 2 };      // nombre d'ingrédients à montrer à l'intérieur : la canette est coupée en (ingrédients + 1) morceaux
+  F.forEach(function (f) { f.cuts = CUTS[f.id] || 1; f.pale = mix(f.c, '#fff8ee', 0.87); f.ghost = mix(f.c, f.pale, 0.8); f.parts = PARTS[f.id]; });
   window.KAIRA_FLAVOURS = F;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -20,20 +32,20 @@
   /* ---------- panneaux de la plongée ---------- */
   var dive = $('#dive');
   F.forEach(function (f, i) {
-    var s = document.createElement('section'); s.className = 'panel'; s.dataset.i = i;
-    s.innerHTML = '<div class="panel-copy"><h2>' + f.name.replace(' ', '<br>') + '</h2><p class="panel-story">' + f.story + '</p>' +
-      '<div class="panel-buy"><button class="buy" type="button" data-pack="' + f.id + ':1"><span>Ajouter</span><b data-p1></b></button></div></div>';
+    var s = document.createElement('section'); s.className = 'panel'; s.dataset.i = i; s.style.setProperty('--c', f.d);
+    s.innerHTML = '<div class="panel-pin"><div class="panel-copy"><h2>' + f.name.replace(' ', '<br>') + '</h2><p class="panel-story">' + f.story + '</p>' +
+      '<div class="panel-buy"><button class="buy" type="button" data-pack="' + f.id + ':1"><span>Ajouter</span><b data-p1></b></button></div></div></div>';
     dive.appendChild(s);
   });
 
   /* ---------- décor et noms géants, préparés d'avance ---------- */
   var world = $('#world');
   var layers = F.map(function (f) {
-    var i = document.createElement('i'); i.style.setProperty('--fc', f.c); i.style.setProperty('--fd', f.d);
+    var i = document.createElement('i'); i.style.setProperty('--pale', f.pale);
     return world.appendChild(i);
   });
   var giants = F.map(function (f) {
-    var g = document.createElement('span'); g.textContent = f.name; if (f.name.length > 10) g.className = 'long';
+    var g = document.createElement('span'); g.textContent = f.name; if (f.name.length > 10) g.className = 'long'; g.style.color = f.ghost;
     return $('#giant').appendChild(g);
   });
 
@@ -142,27 +154,36 @@
   }
 
   var geo = {}, mats = {};
-  function makeCan() {
+  function makeCan(split) {
     var can = new T.Group();
-    var label = new T.Mesh(geo.label, new T.MeshPhysicalMaterial({
+    var mat = new T.MeshPhysicalMaterial({
       color: 0xffffff, metalness: 0.2, roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.22, envMapIntensity: 0.95,
-      normalMap: mats.drops, normalScale: new T.Vector2(0.5, 0.5)
-    }));
-    label.rotation.y = Math.PI;
-    can.add(label);
-    var part = function (g, m, y, z, rx) { var o = new T.Mesh(g, m); o.position.set(0, y || 0, z || 0); o.rotation.x = rx || 0; can.add(o); return o; };
-    part(geo.top, mats.alu); part(geo.bottom, mats.alu);
+      normalMap: mats.drops, normalScale: new T.Vector2(0.5, 0.5), side: split ? T.DoubleSide : T.FrontSide
+    });
+    var label, bands = null, groups = null, top = new T.Group(), bottom = new T.Group();
+    if (split) {                                     // trois tranches de l'étiquette, qui s'écartent à la décomposition
+      groups = [new T.Group(), new T.Group(), new T.Group()];
+      bands = [0, 1, 2, 3, 4, 5].map(function (b) { var m = new T.Mesh(geo.band[b], mat); m.position.y = 1.25 - 0.5 * b; return m; });
+      groups.forEach(function (g) { can.add(g); }); groups[0].add(top); groups[2].add(bottom); label = bands[0];
+    } else { label = new T.Mesh(geo.label, mat); label.rotation.y = Math.PI; can.add(label); can.add(top); can.add(bottom); }
+    var part = function (g, m, y, z, rx, into) { var o = new T.Mesh(g, m); o.position.set(0, y || 0, z || 0); o.rotation.x = rx || 0; (into || top).add(o); return o; };
+    part(geo.top, mats.alu); part(geo.bottom, mats.alu, 0, 0, 0, bottom);
     part(geo.rim, mats.rim, 1.925, 0, Math.PI / 2);
     part(geo.gap, mats.shade, 1.518, 0, Math.PI / 2);
     part(geo.lip, mats.rim, 1.549, 0, Math.PI / 2);
     part(geo.gap2, mats.shade, 1.866, 0, Math.PI / 2);
     part(geo.lid, mats.lid, 1.905);
     part(geo.ring1, mats.alu, 1.895, 0, Math.PI / 2);
-    part(geo.ring2, mats.alu, -1.705, 0, Math.PI / 2);
+    part(geo.ring2, mats.alu, -1.705, 0, Math.PI / 2, bottom);
     part(geo.tab, mats.rim, 1.942, 0.12, -Math.PI / 2);
     part(geo.rivet, mats.alu, 1.952, -0.02);
-    can.userData.label = label;
+    can.userData.label = label; can.userData.groups = groups; can.userData.bands = bands; can.userData.top = top; can.userData.bottom = bottom;
     return can;
+  }
+  /* coupe la canette : 1 ingrédient = 2 morceaux (coupe au milieu), 2 ingrédients = 3 morceaux */
+  function arrange(can, n) {
+    var u = can.userData; if (u.cut === n) return; u.cut = n;
+    u.bands.forEach(function (m, b) { u.groups[n === 1 ? (b < 3 ? 0 : 2) : (b < 2 ? 0 : b < 4 ? 1 : 2)].add(m); });
   }
   function setLabel(can, i) {
     if (can.userData.i === i) return;
@@ -175,7 +196,7 @@
     renderer = new T.WebGLRenderer({ canvas: $('#gl'), antialias: true, alpha: true, preserveDrawingBuffer: false });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Math.min(screen.width, screen.height) < 600 ? 1.5 : 1.75));
     renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-    scene = new T.Scene(); scene.environment = envMap(); scene.fog = new T.Fog(new T.Color(F[0].c), 11, 22);
+    scene = new T.Scene(); scene.environment = envMap(); scene.fog = new T.Fog(new T.Color(F[0].pale), 11, 22);
     camera = new T.PerspectiveCamera(30, 1, 0.1, 60); camera.position.set(0, 0.25, 14.9);
     var key = new T.DirectionalLight(0xfff0dc, 0.9); key.position.set(-4, 5, 7); scene.add(key);
     var rim = new T.DirectionalLight(0xffb060, 1.1); rim.position.set(5, 2, -4); scene.add(rim);
@@ -183,6 +204,11 @@
     var lathe = function (pts) { return new T.LatheGeometry(pts.map(function (p) { return new T.Vector2(p[0], p[1]); }), 96); };
     geo.label = new T.CylinderGeometry(1, 1, 3.0, 128, 1, true);
     // épaule rétreinte, gorge, puis collerette : le profil d'une vraie canette
+    geo.band = [0, 1, 2, 3, 4, 5].map(function (b) {
+      var g = new T.CylinderGeometry(1, 1, 0.5, 128, 1, true), uv = g.attributes.uv;
+      for (var q = 0; q < uv.count; q++) uv.setY(q, 1 - (b + (1 - uv.getY(q))) / 6);     // le sixième b de l'étiquette
+      g.rotateY(Math.PI); return g;
+    });
     geo.top = lathe([[1, 1.5], [0.972, 1.512], [0.972, 1.524], [0.998, 1.538], [1.003, 1.55], [1.003, 1.6], [0.994, 1.625], [0.955, 1.69], [0.9, 1.765], [0.852, 1.812], [0.835, 1.838], [0.836, 1.858], [0.872, 1.872], [0.894, 1.885], [0.897, 1.915], [0.884, 1.928]]);
     geo.bottom = lathe([[0.001, -1.57], [0.35, -1.585], [0.6, -1.63], [0.74, -1.7], [0.8, -1.745], [0.855, -1.74], [0.91, -1.69], [0.965, -1.605], [0.995, -1.54], [1.004, -1.515], [1, -1.5]]);
     geo.rim = new T.TorusGeometry(0.862, 0.032, 16, 128);
@@ -205,7 +231,7 @@
     mats.drops = dropletsNormal();
 
     F.forEach(function (f, i) { var c = makeCan(); setLabel(c, i); ring.push(c); scene.add(c); });
-    solo = makeCan(); setLabel(solo, 0); solo.visible = false; scene.add(solo);
+    solo = makeCan(true); arrange(solo, 1); setLabel(solo, 0); solo.visible = false; scene.add(solo);
 
   }
 
@@ -230,17 +256,23 @@
   }
 
   /* ---------- ingrédients flottants ---------- */
-  var SLOTS = [ [12, 30, 1.15], [86, 24, 0.95], [78, 74, 1.3], [20, 78, 0.8] ];
+  var SLOTS = [[12, 30, 1.15], [78, 74, 1.3]];
   var sprites = [];
   F.forEach(function (f, i) {
-    (D.ing[f.id] || []).forEach(function (src, k) {
-      var s = SLOTS[k % SLOTS.length], img = document.createElement('img'); img.src = src; img.alt = '';
-      img.decoding = 'async'; if (img.decode) img.decode().catch(function () {});   // décodée avant d'apparaître
-      img.style.width = 'calc(var(--ing) * ' + s[2] + ')';
-      $('#ingFront').appendChild(img);
-      sprites.push({ el: img, f: i, n: k, w: img.style.width, x: s[0], y: s[1], depth: s[2], ph: k * 1.7 + i, rot: (k % 2 ? 1 : -1) * (8 + k * 4) });
+    f.parts.forEach(function (part, n) {
+      var src = (D.ing[f.id] || [])[part[0]]; if (!src) return;
+      var sl = SLOTS[n], img = document.createElement('img'); img.src = src; img.alt = ''; img.decoding = 'async';
+      var cap = document.createElement('span'); cap.className = 'cap'; cap.textContent = part[1];
+      img.style.width = 'calc(var(--ing) * ' + sl[2] + ')';
+      $('#ingFront').appendChild(img); $('#ingFront').appendChild(cap);
+      var sp = { el: img, cap: cap, ar: 0.8, f: i, n: n, w: img.style.width, x: sl[0], y: sl[1], depth: sl[2], ph: n * 1.7 + i, rot: (n % 2 ? 1 : -1) * (8 + n * 4) };
+      if (img.decode) img.decode().then(function () { sp.ar = img.naturalHeight / img.naturalWidth; }, function () {});
+      sprites.push(sp);
     });
   });
+  function hideSprite(s) { if (s.el.style.display !== 'none') { s.el.style.display = 'none'; s.cap.style.display = 'none'; } }
+  var pv = null;
+  function screenOf(x, y, z) { pv = pv || new T.Vector3(); pv.set(x, y, z).project(camera); return [(pv.x * 0.5 + 0.5) * W, (-pv.y * 0.5 + 0.5) * H]; }
   var burst = F.map(function () { return 0; });
 
   /* ---------- état ---------- */
@@ -305,7 +337,7 @@
     var tidy = function () { if (shown !== i) return; layers.forEach(function (l, n) { if (n !== i) l.style.visibility = ''; }); };
     if (was < 0 || reduce || !layer.animate) tidy();
     else layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: 'ease' }).onfinish = tidy;
-    document.body.style.backgroundColor = F[i].d;
+    document.body.style.backgroundColor = F[i].pale;
     if (was >= 0) giants[was].classList.remove('on');
     var g = giants[i]; g.classList.add('on');
     if (!reduce && g.animate) g.animate([{ transform: 'translateY(.28em) scaleY(1.35)', opacity: 0 }, { transform: 'none', opacity: 0.95 }], { duration: 700, easing: 'cubic-bezier(.16,1,.3,1)' });
@@ -343,7 +375,7 @@
     var same = w === W && h === H;
     W = w; H = h;                                       // le canevas fait 100lvh : la barre du navigateur ne le change pas
     tall = innerWidth <= 820 && H > W * 0.9; short = H < 560 && W > H; compact = tall || short; narrow = tall;
-    var ph = dive.firstElementChild.offsetHeight || H;
+    var ph = dive.firstElementChild.firstElementChild.offsetHeight || H;
     S = compact ? Math.min(ph, H) : H;
     measure(); fitGiants();
     if (same) return;                                   // rien à réallouer pendant qu'on défile
@@ -362,11 +394,13 @@
   }
   var copies = [], faded = [], smoothY = null, last = 0, slow = 0, seenFrames = 0;
   var ease = function (k, dt) { return 1 - Math.pow(1 - k, dt / 16.7); };       // même vitesse à 30 ou 120 images
-  /* téléphone debout : le texte s'efface en remontant, avant de passer sur la canette */
+  /* chaque texte est épinglé pendant que la canette se décompose, puis s'efface avant qu'elle change de saveur */
   function fadeCopies(y) {
-    var pos = (y - L.diveTop) / L.ph;
+    var pp = (y - L.diveTop) / L.ph;
     for (var i = 0; i < copies.length; i++) {
-      var o = tall ? Math.round(clamp(1 - (pos - i - 0.05) / 0.2, 0, 1) * 20) / 20 : 1;
+      var d = pp - i, o = d < 0.5 ? clamp((d + 0.12) / 0.16, 0, 1) : clamp(1 - (d - 0.36) / 0.1, 0, 1);
+      if (d >= 0.04 && d < 0.36) o = 1;
+      o = Math.round(o * 20) / 20;
       if (faded[i] === o) continue;
       faded[i] = o; copies[i].style.opacity = o === 1 ? '' : o; copies[i].style.visibility = o ? '' : 'hidden';
     }
@@ -388,7 +422,7 @@
     document.body.classList.toggle('after', after);
     document.body.classList.toggle('under', raw > L.crate - 70);     // fond clair sous le logo : voile sombre en haut
     if (after || document.body.classList.contains('menu-open')) {
-      if (after) { document.body.classList.remove('diving'); sprites.forEach(function (s) { if (s.el.style.display !== 'none') s.el.style.display = 'none'; }); smoothY = raw; }
+      if (after) { document.body.classList.remove('diving'); sprites.forEach(hideSprite); smoothY = raw; }
       return;
     }
     watch(dt);
@@ -398,10 +432,11 @@
     if (Math.abs(raw - smoothY) < 0.5) smoothY = raw;
     var y = smoothY;
     var k = smooth(clamp(y / diveTop, 0, 1));                       // ronde -> canette seule
-    var p = clamp((y - diveTop) / ph, 0, 5);                        // position dans la plongée
-    var base = Math.floor(p), fr = p - base;
-    var pe = base + smooth(clamp((fr - 0.18) / 0.64, 0, 1));         // un palier par saveur
-    var out = clamp((y - (diveTop + 5 * ph)) / ph, 0, 1);            // la canette s'en va
+    var pr = clamp((y - diveTop) / ph, 0, 6);                       // position dans la plongée, en saveurs
+    var base = Math.min(5, Math.floor(pr)), fr = pr - base;
+    var pe = base < 5 ? base + smooth(clamp((fr - 0.5) / 0.34, 0, 1)) : 5;            // elle tourne vers la saveur suivante
+    var dec = smooth(clamp((fr - 0.04) / 0.18, 0, 1)) * (1 - smooth(clamp((fr - 0.32) / 0.1, 0, 1)));   // 0 : entière, 1 : décomposée
+    var out = clamp((y - (L.crate - H * 0.7)) / (H * 0.7), 0, 1);       // la caisse monte et recouvre la 3D
     var idx = k < 0.5 ? cur : Math.round(pe);
     theme(idx);
     var hf = clamp(1 - k * 2.6, 0, 1);
@@ -439,44 +474,63 @@
     if (solo.visible) {
       setLabel(solo, k < 0.5 ? cur : Math.round(pe));
       var sx = narrow ? 0 : 2.45, sy = narrow ? 1.05 : -0.05, sc = narrow ? 0.66 : 1.06;
-      solo.position.set(sx * k + Math.sin(pe * Math.PI) * 0.15, lift * (1 - k) + sy * k + Math.sin(t * 1.2) * 0.08 + out * 6, R - k * (narrow ? 1.5 : 0.2));
+      solo.position.set(sx * k + Math.sin(pe * Math.PI) * 0.15, lift * (1 - k) + sy * k + Math.sin(t * 1.2) * 0.08, R - k * (narrow ? 1.5 : 0.2));
       solo.rotation.set(0.27 - 0.03 * k + my * 0.2, (k + pe) * Math.PI * 2 + Math.sin(t * 0.7) * 0.12 + mx * 0.3 - (narrow ? 0 : 0.2 * k), (-0.16 + Math.sin(pe * Math.PI * 2) * 0.12) * k);
       solo.scale.setScalar(baseScale + (sc - baseScale) * k);
       if (compact) {
         var db = toWorld(diveBox(Math.round(pe)));
-        solo.position.set(hb.x + (db.x - hb.x) * k, hb.y + (db.y - hb.y) * k + Math.sin(t * 1.2) * 0.05 + out * 8, 0);
+        solo.position.set(hb.x + (db.x - hb.x) * k, hb.y + (db.y - hb.y) * k + Math.sin(t * 1.2) * 0.05, 0);
         solo.rotation.set(0.24, (k + pe) * Math.PI * 2 + Math.sin(t * 0.7) * 0.1, (-0.1 + Math.sin(pe * Math.PI * 2) * 0.08) * k);
         solo.scale.setScalar(hb.s + (db.s - hb.s) * k);
       }
+      /* la coupe : les morceaux s'écartent et laissent voir l'ingrédient à l'intérieur */
+      var u = solo.userData; arrange(solo, F[idx].cuts);
+      var gp = (u.cut === 1 ? 0.95 : 1.35) * dec, G = u.groups;
+      G[0].position.y = gp; G[0].rotation.y = 0.8 * dec; G[0].rotation.z = 0.05 * dec;
+      G[1].rotation.y = -0.5 * dec;
+      G[2].position.y = -gp; G[2].rotation.y = -0.7 * dec; G[2].rotation.z = -0.05 * dec;
+      solo.scale.multiplyScalar(1 / (1 + 0.36 * dec));
     }
 
 
     fogC = fogC || scene.fog.color.clone();
-    fogC.set(F[idx].c); scene.fog.color.lerp(fogC, 0.06);
+    fogC.set(F[idx].pale); scene.fog.color.lerp(fogC, 0.06);
     camera.position.x = compact ? 0 : mx * 0.5; camera.position.y = compact ? 0.25 : 0.25 - my * 0.35; camera.lookAt(0, 0.1, 0);
 
-    /* ingrédients : ils jaillissent de derrière la canette de la saveur active */
-    var settle = k < 0.5 ? 1 - k * 2 : clamp(1 - Math.abs(p - pe) - Math.abs(pe - Math.round(pe)) * 2, 0, 1) * clamp(k * 2 - 1, 0, 1);
-    for (var q = 0; q < 6; q++) burst[q] += ((q === idx && started ? Math.max(0, settle) * (1 - out) : 0) - burst[q]) * ease(0.085, dt);
-    var cx = (k > 0.5 && !narrow) ? 68 : 50, cy = narrow ? 36 : 50;
-    var sbox = compact ? (k < 0.5 ? heroBox() : diveBox(idx)) : null;
+    /* ingrédients : autour de la canette au départ, puis légendés de part et d'autre quand elle se décompose */
+    var tgt = k < 0.5 ? 1 - k * 2 : dec;
+    for (var q = 0; q < 6; q++) burst[q] += (((q === idx && started) ? Math.max(0, tgt) * (1 - out) : 0) - burst[q]) * ease(0.1, dt);
+    var cy = narrow ? 36 : 50, open = k > 0.5, sc0 = solo.scale.x, Rpx = 0;
+    var sbox = compact ? (open ? diveBox(idx) : heroBox()) : null;
+    if (open && dec > 0.01) { camera.updateMatrixWorld(); Rpx = H / (2 * (camera.position.z - solo.position.z) * 0.2679) * sc0; }
     sprites.forEach(function (s) {
       var e = burst[s.f];
-      if (e < 0.012) { if (s.el.style.display !== 'none') s.el.style.display = 'none'; return; }
+      if (e < 0.012 || (open && dec < 0.01)) { hideSprite(s); return; }
       s.el.style.display = '';
-      var lx = s.x, ly = s.y;
-      if (k > 0.5 && !compact) { lx = 44 + s.x * 0.56; }                 // autour de la canette, hors du texte
-      var x = cx + (lx - cx) * e, yy = cy + (ly - cy) * e;
-      if (compact) {
-        if (s.n > 3) { s.el.style.display = 'none'; return; }
-        var bx = sbox, off = [[-1, -0.3], [1, -0.4], [1, 0.3], [-1, 0.34]][s.n];
-        var reach = tall ? Math.min(W * 0.41, bx.h * 0.5) : bx.h * 0.5;
-        x = (bx.x + off[0] * reach * e) / W * 100; yy = (bx.y + off[1] * bx.h * e) / H * 100;
-        s.el.style.width = Math.round(bx.h * (s.n % 2 ? 0.2 : 0.24)) + 'px';
-      } else if (s.el.style.width !== s.w) s.el.style.width = s.w;
-      var bob = reduce ? 0 : Math.sin(t * 0.9 + s.ph) * 1.2;
-            s.el.style.opacity = Math.min(1, e * 1.4);
-      s.el.style.transform = 'translate3d(' + (x * W / 100 + mx * -38 * s.depth) + 'px,' + ((yy + bob) * H / 100 + my * -26 * s.depth) + 'px,0) translate(-50%,-50%) scale(' + (0.3 + 0.7 * e) + ') rotate(' + (s.rot * e + Math.sin(t * 0.5 + s.ph) * 7) + 'deg)';
+      var bob = reduce ? 0 : Math.sin(t * 0.9 + s.ph) * 1.2, X, Y, wpx;
+      if (open) {
+        var nc = F[idx].cuts;
+        if (s.n >= nc) { hideSprite(s); return; }
+        var sd = s.n ? -1 : 1, gy = nc === 1 ? 0 : sd * (0.5 + 0.675 * dec), a = screenOf(solo.position.x, solo.position.y + gy * sc0, solo.position.z);
+        wpx = Math.round(clamp(Rpx * (nc === 1 ? 1.5 : 1.2), 56, 300));
+        X = a[0]; Y = a[1] + (reduce ? 0 : Math.sin(t * 0.9 + s.ph) * 3);
+        var wp = wpx + 'px'; if (s.el.style.width !== wp) s.el.style.width = wp;
+        s.cap.style.display = 'flex'; s.cap.classList.toggle('l', sd < 0); s.cap.style.opacity = clamp((e - 0.45) / 0.4, 0, 1);
+        var cw = s.cap.offsetWidth || s.cap.textContent.length * 8 + 34, cx = a[0] + sd * Rpx * 1.12;
+        cx = sd > 0 ? Math.min(cx, W - cw - 8) : Math.max(cx, cw + 8);
+        s.cap.style.transform = 'translate3d(' + cx + 'px,' + a[1] + 'px,0) translate(' + (sd > 0 ? '0' : '-100%') + ',-50%)';
+      } else {
+        s.cap.style.display = 'none';
+        var x = 50 + (s.x - 50) * e, yy = cy + (s.y - cy) * e;
+        if (compact) {
+          var bx = sbox, off = [[-1, -0.3], [1, -0.4]][s.n], reach = tall ? Math.min(W * 0.41, bx.h * 0.5) : bx.h * 0.5;
+          x = (bx.x + off[0] * reach * e) / W * 100; yy = (bx.y + off[1] * bx.h * e) / H * 100;
+          s.el.style.width = Math.round(bx.h * (s.n % 2 ? 0.2 : 0.24)) + 'px';
+        } else if (s.el.style.width !== s.w) s.el.style.width = s.w;
+        X = x * W / 100 + mx * -38 * s.depth; Y = (yy + bob) * H / 100 + my * -26 * s.depth;
+      }
+      s.el.style.opacity = Math.min(1, e * 1.4);
+      s.el.style.transform = 'translate3d(' + X + 'px,' + Y + 'px,0) translate(-50%,-50%) scale(' + (0.3 + 0.7 * e) + ') rotate(' + (s.rot * e + Math.sin(t * 0.5 + s.ph) * 7) + 'deg)';
     });
 
     if (out !== lastOut) { lastOut = out; renderer.domElement.style.opacity = 1 - out; }

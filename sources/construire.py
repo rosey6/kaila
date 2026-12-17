@@ -80,6 +80,10 @@ for f in FLAVOURS:
     mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
     n, lab, st, _ = cv2.connectedComponentsWithStats(mask, 8)
     ids = sorted((i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] > 3500), key=lambda i: -st[i, cv2.CC_STAT_AREA])[:4]
+    if f == "ananas-menthe":                          # on ajoute la plus grande feuille de menthe (la plus verte), en dernier
+        rest = sorted((i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] > 3500 and i not in ids), key=lambda i: -st[i, cv2.CC_STAT_AREA])
+        green = [i for i in rest if rgb[..., 1][lab == i].mean() > rgb[..., 0][lab == i].mean() * 1.15]
+        if green: ids.append(green[0])
     files = []
     for k, i in enumerate(ids):
         x, y, w, h = st[i, :4]

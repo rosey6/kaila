@@ -11,8 +11,18 @@ main{position:relative;z-index:4}
 .buy.wide b{margin-left:auto}
 
 /* ===== Plongée ===== */
-.panel{height:100vh;min-height:600px;display:flex;align-items:center;padding:100px clamp(18px,6vw,100px)}
+/* chaque saveur a 1,7 écran de défilement : le texte reste épinglé pendant que la canette se décompose */
+.panel{height:170vh;height:170svh}
+.panel-pin{position:sticky;top:0;height:100vh;height:100svh;min-height:600px;display:flex;align-items:center;padding:100px clamp(18px,6vw,100px)}
 .panel-copy{max-width:min(560px,46vw);display:grid;gap:22px}
 .panel h2{font-size:clamp(56px,9vw,150px)}
 .panel-story{font-size:clamp(18px,1.6vw,23px);max-width:30ch}
 .panel-buy{display:flex;flex-wrap:wrap;gap:12px;text-shadow:none}
+
+/* ===== Version aérée : texte sombre sur fond clair, une couleur d'accent par saveur ===== */
+.panel h2{color:var(--c,var(--ink))}
+.panel-story{color:var(--ink)}
+.panel .buy{background:var(--ink);color:var(--cream)}
+.panel .buy b{background:var(--sun);color:var(--ink)}
+.panel .buy .ok{background:var(--sun);color:var(--ink)}
+.panel .buy .ok svg{stroke:var(--ink)}
